@@ -4,11 +4,12 @@ import { readFileSync } from 'node:fs';
 
 const projectId='matematik-evreni-dev';
 const appPath='projects/1086662773964/apps/1:1086662773964:android:429cd8d2400e93844fc669';
-const device='R58NA516Q6X';
+const device=process.argv[3];
 if(process.argv[2]!=='--apply') {
-  console.log('Dry run: register only the attached SM N970F debug App Check secret in the fixed dev app. No secret is printed or saved.');
+  console.log('Usage: node tool/register_android_dev_appcheck.mjs --apply <adb-device-id>. Registers only that device in the dev app.');
   process.exit(0);
 }
+if (!device || !/^[A-Za-z0-9_-]+$/.test(device)) throw new Error('Pass an explicit USB ADB device ID.');
 let log;
 try { log=execFileSync('adb',['-s',device,'logcat','-d','-s','DebugAppCheckProvider'],{encoding:'utf8',maxBuffer:4*1024*1024}); }
 catch { throw new Error('Cannot read filtered device App Check log.'); }
@@ -36,8 +37,8 @@ if((await exchange()).ok) {
   process.exit(0);
 }
 const accessToken=execFileSync('gcloud',['auth','print-access-token','--quiet'],{encoding:'utf8'}).trim();
-const label='Codex SM-N970F '+createHash('sha256').update(token).digest('hex').slice(0,8);
+const label='Android dev test device '+createHash('sha256').update(token).digest('hex').slice(0,8);
 const result=await fetch(`https://firebaseappcheck.googleapis.com/v1/${appPath}/debugTokens`,{method:'POST',headers:{'Content-Type':'application/json',Authorization:`Bearer ${accessToken}`,'x-goog-user-project':projectId},body:JSON.stringify({displayName:label,token})});
 if(!result.ok) throw new Error(`Device debug token registration HTTP ${result.status}`);
 if(!(await exchange()).ok) throw new Error('Device debug App Check exchange failed after registration.');
-console.log('Attached SM N970F dev debug App Check registration and exchange verified. Secret was not printed or stored.');
+console.log('Attached Android dev debug App Check registration and exchange verified. Secret was not printed or stored.');

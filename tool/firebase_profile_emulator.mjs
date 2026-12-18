@@ -19,14 +19,24 @@ const firestoreBase = `http://${process.env.FIRESTORE_EMULATOR_HOST}`;
 const callable = `http://127.0.0.1:5001/${projectId}/europe-west1/completeRegistration`;
 const email = `profile-${Date.now()}@example.invalid`;
 
-async function authRequest(endpoint, body) {
+async function authRequest(endpoint, body, status = 200) {
   const response = await fetch(`${authBase}/identitytoolkit.googleapis.com/v1/accounts:${endpoint}?key=fake`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
   });
-  assert.equal(response.status, 200, `${endpoint}: ${await response.clone().text()}`);
+  assert.equal(response.status, status, endpoint);
   return response.json();
+}
+
+async function oobCode(requestType, body) {
+  await authRequest('sendOobCode', { requestType, ...body });
+  const response = await fetch(`${authBase}/emulator/v1/projects/${projectId}/oobCodes`);
+  assert.equal(response.status, 200);
+  const { oobCodes } = await response.json();
+  const entries = oobCodes.filter((entry) => entry.email === email && entry.requestType === requestType);
+  assert.ok(entries.length > 0);
+  return entries.at(-1).oobCode;
 }
 
 function envelope(payload) {
@@ -56,17 +66,25 @@ assert.equal(anonymous.body.error?.status, 'UNAUTHENTICATED');
 const unverified = await call(created.idToken, profile);
 assert.equal(unverified.body.error?.status, 'FAILED_PRECONDITION');
 
-await getAuth().updateUser(created.localId, { emailVerified: true });
+const verifyCode = await oobCode('VERIFY_EMAIL', { idToken: created.idToken });
+await authRequest('update', { oobCode: verifyCode, returnSecureToken: true });
+await authRequest('update', { oobCode: verifyCode, returnSecureToken: true }, 400);
+assert.equal((await getAuth().getUser(created.localId)).emailVerified, true);
+const resetCode = await oobCode('PASSWORD_RESET', { email });
+const newPassword = 'SyntheticNew12345';
+await authRequest('resetPassword', { oobCode: resetCode, newPassword });
+await authRequest('signInWithPassword', { email, password: 'TestOnly12345', returnSecureToken: true }, 400);
+await authRequest('resetPassword', { oobCode: resetCode, newPassword }, 400);
 const signedIn = await authRequest('signInWithPassword', {
   email,
-  password: 'TestOnly12345',
+  password: newPassword,
   returnSecureToken: true,
 });
 const original = envelope(profile);
 const first = await call(signedIn.idToken, original, true);
 assert.equal(first.status, 200, JSON.stringify(first.body));
 assert.equal(first.body.result?.result?.uid, created.localId);
-assert.equal(first.body.result?.result?.registrationStatus, 'pendingCompliance');
+assert.equal(first.body.result?.result?.registrationStatus, 'active');
 
 const repeated = await call(signedIn.idToken, original, true);
 assert.equal(repeated.status, 200, JSON.stringify(repeated.body));
@@ -89,18 +107,22 @@ assert.equal(ownRead.status, 200, await ownRead.clone().text());
 const ownDocument = await ownRead.json();
 assert.equal(ownDocument.fields.nickname.stringValue, profile.nickname);
 assert.equal(ownDocument.fields.grade.integerValue, String(profile.grade));
-assert.equal(ownDocument.fields.registrationStatus.stringValue, 'pendingCompliance');
+assert.equal(ownDocument.fields.registrationStatus.stringValue, 'active');
 assert.equal(ownDocument.fields.schemaVersion.integerValue, '1');
 assert.deepEqual(ownDocument.fields.authProviders.arrayValue.values.map(x => x.stringValue), ['password']);
+const userRef=getFirestore().collection('users').doc(created.localId);
+await userRef.update({registrationStatus:'active',consentComplianceState:'revoked'});
+assert.equal((await call(signedIn.idToken, {}, false, 'getLearningOverview')).body.error?.message, 'GAME_ACCESS_NOT_READY');
+await userRef.update({registrationStatus:'pendingCompliance',consentComplianceState:'unverified'});
 await getAuth().updateUser(created.localId, { disabled: true });
 assert.equal((await call(signedIn.idToken, profile)).body.error?.status, 'PERMISSION_DENIED');
 await getAuth().updateUser(created.localId, { disabled: false });
-const refreshedLogin=await authRequest('signInWithPassword',{email,password:'TestOnly12345',returnSecureToken:true});
+const refreshedLogin=await authRequest('signInWithPassword',{email,password:newPassword,returnSecureToken:true});
 signedIn.idToken=refreshedLogin.idToken;
 // Replays do not consume the rate limit; new commands do.
 for (let i = 0; i < 19; i++) assert.equal((await call(signedIn.idToken, profile)).status, 200);
 assert.equal((await call(signedIn.idToken, profile)).body.error?.status, 'RESOURCE_EXHAUSTED');
-console.log('Profile callable: unauthenticated/unverified denied; create/idempotency/conflict and own read passed.');
+console.log('Profile callable: actual email codes, reset, same UID, blocked game until approval, idempotency and own read passed.');
 
 assert.equal((await call(signedIn.idToken,{...profile,expectedUid:'wrong-uid'})).body.error?.status,'PERMISSION_DENIED');
 const updated=await call(signedIn.idToken,{nickname:'YeniKaptan',avatarId:'explorer_basic',expectedProfileRevision:1},false,'updateProfile');
@@ -108,7 +130,6 @@ assert.equal(updated.body.result?.result?.profileRevision,2);
 assert.equal((await call(signedIn.idToken,{nickname:'EskiKaptan',avatarId:'explorer_basic',expectedProfileRevision:1},false,'updateProfile')).body.error?.status,'ABORTED');
 const changed=await call(signedIn.idToken,{grade:4,expectedProfileRevision:2},false,'changeGrade');
 assert.equal(changed.body.result?.result?.profileRevision,3);
-const userRef=getFirestore().collection('users').doc(created.localId);
 await userRef.collection('runtime').doc('activeSession').set({sessionId:'synthetic-active-session'});
 assert.equal((await call(signedIn.idToken,{grade:5,expectedProfileRevision:3},false,'changeGrade')).body.error?.status,'FAILED_PRECONDITION');
 await userRef.collection('runtime').doc('activeSession').delete();

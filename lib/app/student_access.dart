@@ -2,19 +2,26 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show appFlavor;
 import 'package:google_sign_in/google_sign_in.dart';
 
+import 'adventure_feedback.dart';
 import 'firebase_dev_bootstrap.dart';
+import 'privacy_policy.dart';
 import 'student_profile.dart';
 import 'session_preference.dart';
 import 'adventure_home.dart';
+import '../features/learning/learning_repository.dart';
 
-const devTestAccountsEnabled =
-    kDebugMode &&
-    bool.fromEnvironment('ENABLE_DEV_TEST_ACCOUNTS', defaultValue: false);
+const devTestAccountsEnabled = bool.fromEnvironment(
+  'ENABLE_DEV_TEST_ACCOUNTS',
+  defaultValue: false,
+);
+bool get productionRegistrationEnabled =>
+    appFlavor == 'prod' &&
+    const bool.fromEnvironment('ENABLE_PROD_REGISTRATION');
+const providerInteractionTimeout = Duration(minutes: 5);
 
 class StudentSession {
   const StudentSession(this.uid, this.email, this.verified, {this.nickname});
@@ -22,6 +29,10 @@ class StudentSession {
   final String? email;
   final bool verified;
   final String? nickname;
+}
+
+class GoogleSignInCancelled implements Exception {
+  const GoogleSignInCancelled();
 }
 
 abstract interface class StudentAuth {
@@ -36,7 +47,6 @@ abstract interface class StudentAuth {
   );
   Future<StudentSession> signIn(String email, String password);
   Future<StudentSession> signInWithGoogle();
-  Future<StudentSession> signInWithApple();
   Future<void> sendVerification();
   Future<StudentSession?> refresh();
   Future<void> resetPassword(String email);
@@ -59,7 +69,7 @@ class FirebaseStudentAuth implements StudentAuth {
   }
 
   FirebaseAuth? _auth;
-  bool _googleInitialized = false;
+  GoogleSignIn? _googleSignIn;
 
   FirebaseAuth get _ready =>
       _auth ?? (throw StateError('Firebase is not initialized'));
@@ -113,7 +123,7 @@ class FirebaseStudentAuth implements StudentAuth {
     String email,
     String password,
   ) async {
-    _requireDevTestAccounts();
+    if (!productionRegistrationEnabled) _requireDevTestAccounts();
     final result = await _ready.createUserWithEmailAndPassword(
       email: email,
       password: password,
@@ -126,29 +136,17 @@ class FirebaseStudentAuth implements StudentAuth {
   @override
   Future<StudentSession> signInWithGoogle() async {
     _requireDevTestAccounts();
-    if (!_googleInitialized) {
-      await GoogleSignIn.instance.initialize();
-      _googleInitialized = true;
-    }
-    final account = await GoogleSignIn.instance.authenticate();
-    final token = account.authentication.idToken;
-    if (token == null) throw StateError('Google token missing');
+    final google = _googleSignIn ??= GoogleSignIn(scopes: const ['email']);
+    final account = await google.signIn();
+    if (account == null) throw const GoogleSignInCancelled();
+    final token = await account.authentication;
+    if (token.idToken == null) throw StateError('Google token missing');
     final result = await _ready.signInWithCredential(
-      GoogleAuthProvider.credential(idToken: token),
+      GoogleAuthProvider.credential(
+        accessToken: token.accessToken,
+        idToken: token.idToken,
+      ),
     );
-    return _session(result.user!);
-  }
-
-  @override
-  Future<StudentSession> signInWithApple() async {
-    if (defaultTargetPlatform != TargetPlatform.iOS) {
-      throw UnsupportedError('Apple sign-in is available only on iOS.');
-    }
-    _requireDevTestAccounts();
-    final provider = AppleAuthProvider()..addScope('email');
-    // Firebase handles the native iOS nonce.
-    // Sign in only: linking existing accounts requires reauthentication.
-    final result = await _ready.signInWithProvider(provider);
     return _session(result.user!);
   }
 
@@ -188,9 +186,10 @@ class FirebaseStudentAuth implements StudentAuth {
   @override
   Future<void> signOut() async {
     await _ready.signOut();
-    if (_googleInitialized) {
+    final google = _googleSignIn;
+    if (google != null) {
       try {
-        await GoogleSignIn.instance.signOut();
+        await google.signOut();
       } catch (_) {
         // Firebase sign-out is authoritative; provider chooser cleanup can retry.
       }
@@ -223,11 +222,13 @@ class StudentAccess extends StatefulWidget {
     required this.auth,
     required this.profiles,
     this.allowDevTestAccounts = false,
+    this.allowProductionRegistration = false,
     this.requestTimeout = const Duration(seconds: 20),
   });
   final StudentAuth auth;
   final StudentProfileRepository profiles;
   final bool allowDevTestAccounts;
+  final bool allowProductionRegistration;
   final Duration requestTimeout;
 
   @override
@@ -291,6 +292,11 @@ class _StudentAccessState extends State<StudentAccess>
                 profile = null;
                 step = AccessStep.profileError;
               });
+              return;
+            }
+            if (loaded != null &&
+                profile?.uid == uid &&
+                loaded.profileRevision < profile!.profileRevision) {
               return;
             }
             setState(() {
@@ -417,8 +423,7 @@ class _StudentAccessState extends State<StudentAccess>
     if (cause is TimeoutException) {
       return 'İşlem zaman aşımına uğradı. Yeniden deneyin.';
     }
-    if (cause is GoogleSignInException &&
-        cause.code == GoogleSignInExceptionCode.canceled) {
+    if (cause is GoogleSignInCancelled) {
       return 'Giriş iptal edildi. Yeniden deneyebilirsiniz.';
     }
     if (cause is FirebaseFunctionsException) {
@@ -610,6 +615,99 @@ class _StudentAccessState extends State<StudentAccess>
     });
   }
 
+  Future<void> updateNickname(String value) async {
+    final current = profile;
+    final uid = session?.uid;
+    if (current == null || uid == null || current.uid != uid) {
+      throw StateError('PROFILE_UID_MISMATCH');
+    }
+    final request = profileRequest;
+    final saved = await widget.profiles
+        .updateNickname(uid, value, current.profileRevision)
+        .timeout(widget.requestTimeout);
+    if (!mounted || session?.uid != uid || profileRequest != request) {
+      throw StateError('PROFILE_UID_MISMATCH');
+    }
+    if (saved.uid != uid || saved.profileRevision <= current.profileRevision) {
+      throw StateError('PROFILE_READBACK_MISMATCH');
+    }
+    setState(() => profile = saved);
+  }
+
+  Future<void> changeGrade(
+    int grade,
+    ProfileReauthMethod method,
+    String? password,
+  ) async {
+    final current = profile;
+    final uid = session?.uid;
+    if (current == null || uid == null || current.uid != uid) {
+      throw StateError('PROFILE_UID_MISMATCH');
+    }
+    if (grade == current.grade) return;
+    final request = profileRequest;
+    final saved = await widget.profiles
+        .changeGrade(
+          uid,
+          grade,
+          current.profileRevision,
+          method,
+          password: password,
+        )
+        .timeout(providerInteractionTimeout);
+    if (!mounted || session?.uid != uid || profileRequest != request) {
+      throw StateError('PROFILE_UID_MISMATCH');
+    }
+    if (saved.uid != uid ||
+        saved.grade != grade ||
+        saved.profileRevision <= current.profileRevision) {
+      throw StateError('PROFILE_READBACK_MISMATCH');
+    }
+    setState(() => profile = saved);
+  }
+
+  Future<void> linkGoogle(String password) async {
+    final uid = session?.uid;
+    if (uid == null || profile?.uid != uid) {
+      throw StateError('PROFILE_UID_MISMATCH');
+    }
+    final request = profileRequest;
+    await widget.profiles
+        .linkGoogle(uid, password)
+        .timeout(providerInteractionTimeout);
+    if (!mounted || session?.uid != uid || profileRequest != request) {
+      throw StateError('PROFILE_UID_MISMATCH');
+    }
+    setState(() {});
+  }
+
+  Future<void> linkPassword(String newPassword) async {
+    final uid = session?.uid;
+    if (uid == null || profile?.uid != uid) {
+      throw StateError('PROFILE_UID_MISMATCH');
+    }
+    final request = profileRequest;
+    await widget.profiles
+        .linkPassword(uid, newPassword)
+        .timeout(providerInteractionTimeout);
+    if (!mounted || session?.uid != uid || profileRequest != request) {
+      throw StateError('PROFILE_UID_MISMATCH');
+    }
+    setState(() {});
+  }
+
+  Future<void> deleteAccount(
+    ProfileReauthMethod method,
+    String? password,
+  ) async {
+    final uid = session?.uid;
+    if (uid == null || profile?.uid != uid) {
+      throw StateError('PROFILE_UID_MISMATCH');
+    }
+    await widget.profiles.deleteAccount(uid, method, password: password);
+    if (mounted && session?.uid == uid) await showSession(null);
+  }
+
   bool _validNickname(String? value) {
     final name = value?.trim() ?? '';
     return RegExp(r'^[a-zA-ZÇĞİÖŞÜçğıöşü][a-zA-ZÇĞİÖŞÜçğıöşü0-9_]{2,19}$')
@@ -626,7 +724,19 @@ class _StudentAccessState extends State<StudentAccess>
         child: AdventureHome(
           key: ValueKey(profile!.uid),
           profile: profile!,
+          onUpdateNickname: updateNickname,
+          onChangeGrade: changeGrade,
+          onLinkGoogle: linkGoogle,
+          allowGoogleLink: appFlavor != 'prod',
+          onLinkPassword: linkPassword,
+          onDeleteAccount: deleteAccount,
+          reauthMethods: widget.profiles.reauthMethods,
           onLogout: logout,
+          loadOverview:
+              widget.auth is FirebaseStudentAuth &&
+                  widget.profiles is FirebaseStudentProfileRepository
+              ? () => LearningRepository(FirebaseDevBootstrap.app).overview()
+              : null,
           busy: busy,
           error: error,
         ),
@@ -669,56 +779,33 @@ class _StudentAccessState extends State<StudentAccess>
                     ),
                   ),
                   const SizedBox(height: 8),
-                  if (step == AccessStep.credentials) ...[
-                    const Text(
-                      'Keşfet, öğren, kendi yolunu çiz.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF426252)),
+                  const SizedBox(height: 12),
+                  if (!profileLoading)
+                    Text(
+                      switch (step) {
+                        AccessStep.credentials => 'Hoş geldin',
+                        AccessStep.verification => 'E-postanızı doğrulayın',
+                        AccessStep.profileForm => 'Profilini tamamla',
+                        AccessStep.compliancePending => 'Hesap hazırlanıyor',
+                        AccessStep.ready => 'Hazırsın',
+                        AccessStep.profileError => 'Profil yüklenemedi',
+                        AccessStep.accountBlocked => 'Hesap kullanılamıyor',
+                        AccessStep.sessionError => 'Oturum doğrulanamadı',
+                      },
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontFamily: 'Nunito',
+                        fontWeight: FontWeight.w900,
+                        color: const Color(0xFF172B3A),
+                      ),
                     ),
-                    const SizedBox(height: 20),
-                  ] else
-                    const SizedBox(height: 20),
-                  Text(
-                    switch (step) {
-                      AccessStep.credentials => 'Hoş geldin',
-                      AccessStep.verification => 'E-postanızı doğrulayın',
-                      AccessStep.profileForm => 'Profilini tamamla',
-                      AccessStep.compliancePending => 'Hesap hazırlanıyor',
-                      AccessStep.ready => 'Hazırsın',
-                      AccessStep.profileError => 'Profil yüklenemedi',
-                      AccessStep.accountBlocked => 'Hesap kullanılamıyor',
-                      AccessStep.sessionError => 'Oturum doğrulanamadı',
-                    },
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: const Color(0xFF172B3A),
-                    ),
-                  ),
                   const SizedBox(height: 16),
-                  if (bootstrapping) ...[
+                  if (bootstrapping || profileLoading) ...[
                     const LinearProgressIndicator(),
-                    const SizedBox(height: 12),
-                    const Text('Oturum kontrol ediliyor...'),
                   ] else ...[
                     if (error != null) ...[
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFFFEEEE),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.error_outline,
-                                color: Color(0xFFAE2626),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(child: Text(error!)),
-                            ],
-                          ),
-                        ),
+                      AdventureNotice(
+                        message: error!,
+                        kind: AdventureNoticeKind.error,
                       ),
                       const SizedBox(height: 16),
                     ],
@@ -742,6 +829,10 @@ class _StudentAccessState extends State<StudentAccess>
                           ),
                         ),
                       ),
+                    if (step == AccessStep.credentials) ...[
+                      const SizedBox(height: 10),
+                      const PrivacyPolicyButton(),
+                    ],
                     if (step == AccessStep.verification) verificationView(),
                     if (step == AccessStep.profileForm && !profileLoading)
                       profileFormView(),
@@ -790,7 +881,8 @@ class _StudentAccessState extends State<StudentAccess>
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (widget.allowDevTestAccounts) ...[
+        if (widget.allowDevTestAccounts ||
+            widget.allowProductionRegistration) ...[
           SegmentedButton<bool>(
             segments: const [
               ButtonSegment(value: false, label: Text('Giriş')),
@@ -807,7 +899,8 @@ class _StudentAccessState extends State<StudentAccess>
           ),
           const SizedBox(height: 18),
         ],
-        if (!widget.allowDevTestAccounts) const SizedBox(height: 18),
+        if (!widget.allowDevTestAccounts && !widget.allowProductionRegistration)
+          const SizedBox(height: 18),
         if (register) ...[
           TextFormField(
             controller: nickname,
@@ -886,11 +979,17 @@ class _StudentAccessState extends State<StudentAccess>
               : (value) => setState(() => staySignedIn = value ?? true),
         ),
         const SizedBox(height: 8),
-        FilledButton(
+        FilledButton.icon(
           onPressed: busy ? null : submit,
-          child: Text(register ? 'Hesap oluştur' : 'Giriş yap'),
+          icon: Icon(
+            register
+                ? Icons.person_add_alt_1_rounded
+                : Icons.arrow_forward_rounded,
+          ),
+          label: Text(register ? 'Hesap oluştur' : 'Giriş yap'),
         ),
-        if (!register)
+        if (!register) ...[
+          const SizedBox(height: 10),
           TextButton(
             onPressed: busy
                 ? null
@@ -911,8 +1010,19 @@ class _StudentAccessState extends State<StudentAccess>
                     if (mounted && sent && error == null) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
-                          content: Text(
-                            'Hesap varsa sıfırlama bağlantısı gönderildi.',
+                          content: Row(
+                            children: [
+                              Icon(
+                                Icons.mark_email_read_outlined,
+                                color: Colors.white,
+                              ),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  'Hesap varsa sıfırlama bağlantısı gönderildi.',
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       );
@@ -920,39 +1030,23 @@ class _StudentAccessState extends State<StudentAccess>
                   },
             child: const Text('Şifremi unuttum'),
           ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            const Expanded(child: Divider()),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: Text('veya', style: Theme.of(context).textTheme.bodySmall),
-            ),
-            const Expanded(child: Divider()),
-          ],
-        ),
-        const SizedBox(height: 12),
-        OutlinedButton.icon(
-          onPressed: busy || !widget.allowDevTestAccounts
-              ? null
-              : () => run(() async {
-                  if (!await ensureReady()) return;
-                  await widget.auth
-                      .setStaySignedIn(staySignedIn)
-                      .timeout(widget.requestTimeout);
-                  final epoch = sessionEpoch;
-                  await applyAuthResult(
-                    await widget.auth.signInWithGoogle().timeout(
-                      widget.requestTimeout,
-                    ),
-                    epoch,
-                  );
-                }),
-          icon: const Icon(Icons.account_circle_outlined),
-          label: const Text('Google ile devam et'),
-        ),
-        if (Theme.of(context).platform == TargetPlatform.iOS) ...[
-          const SizedBox(height: 8),
+        ],
+        if (appFlavor != 'prod') ...[
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              const Expanded(child: Divider()),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: Text(
+                  'veya',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ),
+              const Expanded(child: Divider()),
+            ],
+          ),
+          const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: busy || !widget.allowDevTestAccounts
                 ? null
@@ -963,18 +1057,14 @@ class _StudentAccessState extends State<StudentAccess>
                         .timeout(widget.requestTimeout);
                     final epoch = sessionEpoch;
                     await applyAuthResult(
-                      await widget.auth.signInWithApple().timeout(
-                        widget.requestTimeout,
+                      await widget.auth.signInWithGoogle().timeout(
+                        providerInteractionTimeout,
                       ),
                       epoch,
                     );
                   }),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: Colors.white,
-              backgroundColor: Colors.black,
-            ),
-            icon: const Icon(Icons.apple),
-            label: const Text('Apple ile devam et'),
+            icon: const Icon(Icons.account_circle_outlined),
+            label: const Text('Google ile devam et'),
           ),
         ],
       ],
@@ -984,8 +1074,9 @@ class _StudentAccessState extends State<StudentAccess>
   Widget verificationView() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Text(
-        '${session?.email ?? 'E-posta adresinizi'} doğrulayın. Bağlantı gelmediyse yeniden gönderin.',
+      AdventureNotice(
+        title: 'E-postanı kontrol et',
+        message: '${session?.email ?? 'E-posta adresine'} gelen bağlantıyı aç.',
       ),
       const SizedBox(height: 20),
       FilledButton(
@@ -1000,10 +1091,12 @@ class _StudentAccessState extends State<StudentAccess>
               }),
         child: const Text('Doğrulamayı kontrol et'),
       ),
+      const SizedBox(height: 8),
       TextButton(
         onPressed: busy ? null : () => run(widget.auth.sendVerification),
         child: const Text('Bağlantıyı yeniden gönder'),
       ),
+      const SizedBox(height: 8),
       TextButton(
         onPressed: busy ? null : logout,
         child: const Text('Çıkış yap'),
@@ -1039,6 +1132,7 @@ class _StudentAccessState extends State<StudentAccess>
           onPressed: busy ? null : submitProfile,
           child: const Text('Profili kaydet'),
         ),
+        const SizedBox(height: 8),
         TextButton(
           onPressed: busy ? null : logout,
           child: const Text('Çıkış yap'),
@@ -1060,6 +1154,7 @@ class _StudentAccessState extends State<StudentAccess>
         onPressed: busy ? null : () => run(() => showSession(session)),
         child: const Text('Durumu kontrol et'),
       ),
+      const SizedBox(height: 8),
       OutlinedButton(
         onPressed: busy ? null : logout,
         child: const Text('Çıkış yap'),
@@ -1074,6 +1169,7 @@ class _StudentAccessState extends State<StudentAccess>
         onPressed: busy ? null : () => run(() => showSession(session)),
         child: const Text('Yeniden dene'),
       ),
+      const SizedBox(height: 8),
       TextButton(
         onPressed: busy ? null : logout,
         child: const Text('Çıkış yap'),

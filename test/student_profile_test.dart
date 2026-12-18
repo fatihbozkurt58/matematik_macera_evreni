@@ -8,11 +8,20 @@ void main() {
     'grade': 3,
     'registrationStatus': 'active',
     'consentComplianceState': 'verified',
+    'avatarId': 'explorer_basic',
+    'profileRevision': 1,
   };
-  test('Only active verified profile can enter game', () {
+  test('Completed and legacy profiles can play unless blocked', () {
     expect(StudentProfile.fromData('uid', valid).canEnterGame, isTrue);
+    expect(
+      StudentProfile.fromData('uid', {
+        ...valid,
+        'registrationStatus': 'pendingCompliance',
+        'consentComplianceState': 'unverified',
+      }).canEnterGame,
+      isTrue,
+    );
     for (final status in [
-      'pendingCompliance',
       'suspended',
       'disabled',
       'deleting',
@@ -42,6 +51,8 @@ void main() {
       {'registrationStatus': 'unknown'},
       {'consentComplianceState': 'unknown'},
       {'nickname': null},
+      {'avatarId': 'unknown'},
+      {'profileRevision': 0},
     ]) {
       expect(
         () => StudentProfile.fromData('uid', {...valid, ...patch}),

@@ -1,5 +1,6 @@
 import Flutter
 import UIKit
+import flutter_secure_storage_darwin
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -11,6 +12,13 @@ import UIKit
   }
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    if Bundle.main.bundleIdentifier == "com.fatihbozkurt.matematik" {
+      let registry = engineBridge.pluginRegistry
+      if let registrar = registry.registrar(forPlugin: "FlutterSecureStorageDarwinPlugin") {
+        FlutterSecureStorageDarwinPlugin.register(with: registrar)
+      }
+      return
+    }
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
   }
 }

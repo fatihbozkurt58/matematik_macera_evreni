@@ -1,0 +1,16 @@
+{
+  "MAT.1.1.5": {"order": ["Onar ileri sayacak şekilde kartları diz.", "50", "60", "70", "80"], "blank": ["Beşer geri saymayı tamamla.", "30, 25, 20, ___", "15"]},
+  "MAT.1.3.1": {"order": ["Izgarada iki kare sağa gittikten sonra bir kare yukarı git. Komutları sırala.", "Başla", "İki kare sağa git", "Bir kare yukarı git", "Dur"]},
+  "MAT.2.1.3": {"order": ["Yaprak kartlarındaki sayıları küçükten büyüğe diz.", "26", "29", "62", "92"]},
+  "MAT.2.2.6": {"blank": ["Dengeyi kur.", "4 × 5 = 12 + ___", "8"]},
+  "MAT.3.1.4": {"order": ["Yüzer geri sayacak şekilde kartları diz.", "960", "860", "760", "660"]},
+  "MAT.3.1.11": {"blank": ["Kesrin payını yaz.", "7/12 kesrinin payı ___ sayısıdır.", "7"]},
+  "MAT.3.2.5": {"order": ["30 sayısını önce 5’e böl, sonra 4 ekle. İşlemin adımlarını diz.", "30 ile başla", "5’e böl", "4 ekle", "10 sonucunu yaz"]},
+  "MAT.4.1.3": {"order": ["Roketlerin uçuş numaralarını küçükten büyüğe diz.", "89 001", "90 018", "90 081", "100 081"]},
+  "MAT.4.1.11": {"blank": ["Payları çıkar ve paydayı koru.", "9/13 − 4/13 = ___/13", "5"]},
+  "MAT.4.2.6": {"order": ["Önce 6 paketin her birindeki 12 kartı say, sonra 7 kartı çıkar. Adımları diz.", "6 paket ve her pakette 12 kart", "6 × 12 = 72", "72 − 7 = 65", "65 kart kaldı"]},
+  "MAT.5.1.4": {"order": ["Gösterimleri küçükten büyüğe diz.", "%15", "0,25", "2/5", "%70"]},
+  "MAT.5.2.1": {"blank": ["İşlem özelliğini kullanarak boşluğu doldur.", "36 × 7 + 14 × 7 = (36 + ___) × 7", "14"]},
+  "MAT.5.2.4": {"order": ["15 sayısına 9 ekleyip sonucu 3’e bölen algoritmayı diz.", "15’i girdi olarak al", "9 ekle", "3’e böl", "8 sonucunu göster"]},
+  "MAT.5.6.1": {"order": ["Olasılık çizgisinde en az olasıdan en çok olasıya doğru sırala.", "İmkânsız", "Yarı yarıya", "Kesin"]}
+}

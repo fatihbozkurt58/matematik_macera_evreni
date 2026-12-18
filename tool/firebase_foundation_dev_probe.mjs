@@ -37,7 +37,7 @@ if (process.argv[2] === '--cleanup-only') {
     const testUid=doc.name.split('/').at(-1);
     assert.match(testUid,/^foundation-probe-[0-9a-f-]{36}$/);
     assert.equal(doc.fields.nickname.stringValue,'SentetikKaptan');
-    assert.equal(doc.fields.registrationStatus.stringValue,'pendingCompliance');
+    assert.equal(doc.fields.registrationStatus.stringValue,'active');
     const ledger=await fetch(`${base}:runQuery`,{method:'POST',headers,body:JSON.stringify({structuredQuery:{from:[{collectionId:'requestLedger'}],where:{fieldFilter:{field:{fieldPath:'response.result.uid'},op:'EQUAL',value:{stringValue:testUid}}}}})});
     assert.ok(ledger.ok);
     const paths=[`users/${testUid}`,`accountRateLimits/${createHash('sha256').update(`${testUid}|completeRegistration`).digest('hex')}`];
@@ -86,7 +86,7 @@ try {
   assert.equal(result.status,200,'Authenticated dev callable failed.');
   const first=await result.json();
   assert.equal(first.result?.result?.uid,uid);
-  assert.equal(first.result?.result?.registrationStatus,'pendingCompliance');
+  assert.equal(first.result?.result?.registrationStatus,'active');
   const replay=await fetch(callable,{method:'POST',headers,body:JSON.stringify({data:body})});
   assert.deepEqual(await replay.json(),first);
   const firestore=`https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/users/`;

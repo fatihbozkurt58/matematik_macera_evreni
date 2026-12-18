@@ -1,0 +1,135 @@
+# Kod | Birinci durum ~ doğru ~ çeldirici ~ çeldirici | İkinci durum ~ doğru ~ çeldirici ~ çeldirici
+1.1.1|Sepette bir onluk ve dört birlik elma var. Kaç elma var?~14~4~10|19’dan sonraki sayı hangisi?~20~18~21
+1.1.2|İki sıranın her birinde 5 yıldız var. Kaç yıldız var?~10~5~15|Dağınık düğmeleri sayarken her düğmeyi bir kez saymak için ne yaparsın?~Saydığımı bir kenara ayırırım~Aynı düğmeye tekrar dönerim~Bazılarını atlarım
+1.1.3|Mavi, sarı, yeşil bayrak sırasıyla dizildi. Sarı kaçıncı?~2.~1.~3.|Yarışta Ece üçüncü, Can dördüncü. Kim daha önde?~Ece~Can~Aynı sıradalar
+1.1.4|Ada 8, Bora 6 kozalak topladı. Kim daha çok topladı?~Ada~Bora~İkisi eşit|Hangi kutularda aynı sayıda taş var?~7 ve 7~7 ve 8~6 ve 7
+1.1.5|90, 95 diye beşer ileri say. Sıradaki sayı kaç?~100~99~96|20, 18, 16 diye ikişer geri say. Sıradaki sayı kaç?~14~15~18
+1.1.6|Kare, çember, kare, çember, kare… Sırada ne var?~Çember~Kare~Üçgen|16, 13, 10, 7… Sıradaki sayı kaç?~4~5~10
+1.1.7|Bir kutuda 10 boncuk var. Yanındaki kutuda bundan 2 az var. Tahminin ne olur?~8~12~2|Bir sıra 5 taştan oluşuyor. İki benzer sıra yaklaşık kaç taş eder?~10~5~20
+1.1.8|Bir kalem yaklaşık 5 eş ataş kadar uzun. Silgi kalemin yarısından biraz uzun. Silgi yaklaşık kaç ataş boyunda?~3~1~8|Bir elma terazide 4 özdeş blokla dengeleniyor. Aynı büyüklükte ikinci elma yaklaşık kaç blokla dengelenir?~4~2~8
+1.1.9|Elif 10 TL, Efe 20 TL taşıyor. Kimin parası daha değerli?~Efe~Elif~Eşit|Hangi para 5 TL’den daha az değerlidir?~1 TL~10 TL~50 TL
+1.2.1|Fenerde 7 ışık yanıyordu. 4 tanesi söndü. Kaçı yanıyor?~3~4~11|Mina 6 mavi ve 5 yeşil boncuk buldu. Toplam kaç boncuğu var?~11~10~12
+1.2.2|9 kuşa yaklaşık 5 kuş daha katılıyor. Toplam 5’e mi, 15’e mi, 20’ye mi daha yakın?~15~5~20|19 taşın 8’i ayrılıyor. Kalanlar 10’a mı, 5’e mi, 20’ye mi daha yakın?~10~5~20
+1.2.3|4 + 3 = □ + 2. Kutuda ne olmalı?~5~7~9|Hangi eşitlik doğru?~9 − 3 = 2 + 4~9 − 3 = 9~4 + 2 = 7
+1.2.4|6 + 3 = 9 ise hangi çıkarma aynı sayıları ilişkilendirir?~9 − 3 = 6~9 − 6 = 6~6 − 3 = 9|11 − 4 = 7 işlemini hangi toplamayla kontrol edersin?~7 + 4 = 11~11 + 4 = 15~7 + 7 = 14
+1.3.1|Robot sağa bir, ileri iki adım gidecek. İlk yönü hangisi?~Sağ~Sol~Geri|Hazine iki adım önde. Hangi komut doğrudan ulaştırır?~İleri iki~Geri iki~İleri bir
+1.3.2|Hangi iki etiket üst üste konunca tamamen örtüşür?~Aynı boy iki üçgen~Bir kare ve bir üçgen~Farklı boy iki daire|Aynı büyüklükteki iki kareden biri döndürülürse eşlikleri nasıl değişir?~Eş kalırlar~Biri büyür~Biri üçgen olur
+1.3.3|Hangisinin köşeli bir yüzü var?~Kitap~Top~Portakal|Hangi nesnenin dış çizgisi yuvarlak bir yüzü olabilir?~Tabak~Defter~Kare fayans
+1.3.4|Bir ev resmi kare gövde ve sivri çatından oluşuyor. Çatı hangi şekle benzer?~Üçgen~Çember~Kare|Tren resminde tekerlekleri çizmek için hangi şekli seçersin?~Çember~Üçgen~Dikdörtgen
+1.3.5|Üç kenarı ve üç köşesi olan şekil hangisi?~Üçgen~Kare~Çember|Dört eş kenarı ve dört dik köşesi olan şekil hangisi?~Kare~Çember~Üçgen
+1.4.1|Dört çocuk elma, iki çocuk armut seçti. En çok hangi meyve seçildi?~Elma~Armut~İkisi eşit|Bahçede hangi çiçeğin en çok olduğunu öğrenmek için önce ne yaparsın?~Her türü ayrı ayrı sayarım~En sevdiğimi yazarım~Tüm türlere aynı sayıyı veririm
+2.1.1|6 onluk çubuk ve 3 birlik küp hangi sayıyı gösterir?~63~36~603|82’yi modellemek için ne gerekir?~8 onluk ve 2 birlik~2 onluk ve 8 birlik~8 onluk ve 8 birlik
+2.1.2|74 sayısındaki 7’nin basamak değeri nedir?~70~7~4|5 birlik ve 8 onluk hangi sayıdır?~85~58~805
+2.1.3|34 ile 36 arasındaki doğal sayı hangisi?~35~33~37|78, 87 ve 79 sayılarından hangisi en büyük?~87~79~78
+2.1.4|25, 30, 35… Sonraki sayı nedir?~40~36~45|72, 70, 68… Sonraki sayı nedir?~66~67~64
+2.1.5|14, 18, 22… Sonraki sayı nedir?~26~24~28|Her adımda üç yıldız eklenen dizide ilk iki sayı 4 ve 7. Üçüncü sayı nedir?~10~9~11
+2.1.6|Referans kurdeleye 20 boncuk sığıyor. Aynı uzunlukta ve aynı dizilimde iki kurdele yaklaşık kaç boncuk alır?~40~20~50|Bir bölmede yaklaşık 12 taş var. Benzer büyüklükte iki bölme yaklaşık kaç taş eder?~24~6~48
+2.1.7|Bir bütün ekmek kaç çeyrek eder?~4~2~3|İki yarım pizza kaç bütün pizzadır?~1~2~4
+2.1.8|Bir 20 TL ile aynı değerde kaç 5 TL vardır?~4~2~5|10 TL ve 5 TL birlikte kaç TL eder?~15~5~50
+2.1.9|Saat 08.30 nasıl okunur?~Sekiz buçuk~Sekize çeyrek var~Dokuz buçuk|Bir hafta kaç gündür?~7~5~10
+2.1.10|Bir karpuzun kütlesini ölçmek için hangi araç uygundur?~Terazi~Cetvel~Saat|Bir defterin kenarını ölçmek için hangi birim uygundur?~Santimetre~Kilogram~Litre
+2.1.11|Cetvelde 10 cm’yi göster. Aşağıdakilerden hangisinin uzunluğu yaklaşık 10 cm olabilir?~Kısa bir boya kalemi~Sınıf kapısının yüksekliği~Bir karıncanın uzunluğu|Bir kitap yaklaşık 1 kg ve çanta doluyken yaklaşık üç kitap kadar ağır. Çanta yaklaşık kaç kilogram?~3~1~10
+2.2.1|Sınıfta 23 kitap vardı. 15 kitap daha geldi. Toplam kaç kitap oldu?~38~28~48|52 fidanın 21’i dikildi. Kaç fidan kaldı?~31~33~73
+2.2.2|38 + 21 toplamı hangi onluğa daha yakındır?~60~50~70|49 − 18 sonucu yaklaşık kaçtır?~30~20~40
+2.2.3|28 + 13 = 41 ise 41 − 13 kaçtır?~28~13~54|57 − 25 = 32 işlemini hangi toplama doğrular?~32 + 25 = 57~57 + 25 = 82~25 + 25 = 50
+2.2.4|Üç tabakta dörder erik var. Kaç erik var?~12~7~16|15 taşı beşerli gruplarsan kaç grup oluşur?~3~5~10
+2.2.5|Her birinde yaklaşık 5 boncuk olan 4 ipte yaklaşık kaç boncuk var?~20~9~25|Yaklaşık 18 kurabiye 3 çocuğa eşit paylaştırılıyor. Bir çocuk yaklaşık kaç kurabiye alır?~6~3~15
+2.2.6|3 × 4 = □ + 2. Kutuda ne olmalı?~10~12~14|Hangisi 12 ÷ 3 ile aynı değerde?~2 + 2~2 × 3~12 − 3
+2.3.1|Kutu yuvarlanmadan düz tabanı üzerinde duruyor. Hangi nesneye benzer?~Kitap kutusu~Top~Bilye|Futbol topuna biçimce en çok hangisi benzer?~Küre~Küp~Dikdörtgen prizma
+2.3.2|Kule yapmak için küpleri nasıl yerleştirirsin?~Düz yüzleri üst üste~Köşeleri birbirine değecek biçimde~Her biri havada olacak biçimde|Bir oyuncak ev modelinin çatısı eğimli olsun. Hangi cisim uygun?~Üçgen prizma~Küre~Küp
+2.3.3|İki eş yarım dairenin düz kenarları birleştirilirse hangi şekil oluşur?~Daire~Üçgen~Dikdörtgen|Bir ev resmi için kare gövdeye hangi düzlemsel şekil çatı olabilir?~Üçgen~Bir nokta~Bir doğru
+2.3.4|Bir kâğıt üçgen yana kaydırılırsa kenar sayısı ne olur?~3 kalır~4 olur~2 olur|Ok sağa bakıyor. Yarım tur dönerse nereye bakar?~Sola~Sağa~Yukarı
+2.3.5|Yarısı dolu sürahi yaklaşık 3 aynı bardak su veriyor. Dolu sürahi yaklaşık kaç bardak su verir?~6~3~9|İki kabı karşılaştırmak için suyu neyle aktarmalısın?~Aynı bardakla~Her kapta farklı büyüklükte bardakla~Cetvelle
+2.3.6|Robot önce iki kare sağa, sonra üç kare yukarı gidiyor. Son hareketi ne?~Üç kare yukarı~İki kare sağa~Üç kare aşağı|Başlangıç yerine dönmek için bir kare sola giden robot ne yapmalı?~Bir kare sağa gitmeli~Bir kare daha sola gitmeli~İki kare yukarı gitmeli
+2.3.7|Hangi harf ortasından dikey çizgiyle iki eş ayna yarısına ayrılır?~A~F~R|Bir kareyi hangi çizgi iki eş ayna yarısına ayırır?~Ortadan geçen dik çizgi~Kenara yakın dik çizgi~Köşeye değmeyen kısa çizgi
+2.4.1|Pazartesi 3, salı 5 çocuk bisiklet sürdü. Hangi gün sayı daha fazla?~Salı~Pazartesi~İkisi eşit|İki sınıfın renk seçimlerini karşılaştırmak için hangi kayıt işe yarar?~Her sınıf için ayrı renk ve sayı tablosu~Yalnız renk adları~Sadece iki sınıfın toplam öğrenci sayısı
+3.1.1|4 yüzlük, 3 onluk ve 2 birlik hangi sayıdır?~432~234~423|908 sayısının onlar basamağındaki rakam kaçtır?~0~8~9
+3.1.2|706 sayısının çözümlemesi hangisi?~700 + 6~70 + 6~700 + 60|582 sayısındaki 8’in basamak değeri nedir?~80~8~800
+3.1.3|495, 509 ve 498 sayılarından en küçüğü hangisi?~495~498~509|720, 702 ve 722 sayılarından en büyüğü hangisi?~722~720~702
+3.1.4|280, 290, 300… Sonraki sayı nedir?~310~301~320|460, 440, 420… Sonraki sayı nedir?~400~410~440
+3.1.5|Hangi sayı tektir?~317~312~320|Hangi sayı çifttir?~486~483~485
+3.1.6|7 + 9 toplamının tekliği veya çiftliği nedir?~Çift~Tek~Belirlenemez|10 + 3 toplamının tekliği veya çiftliği nedir?~Tek~Çift~Belirlenemez
+3.1.7|8, 13, 18, 23… Sonraki sayı nedir?~28~27~26|İlk şekil 4, ikincisi 8, üçüncüsü 12 kareden oluşuyor. Dördüncü şekil kaç kare?~16~14~20
+3.1.8|Bir kavanoz yaklaşık 30 bilye alıyor. Benzer üç dolu kavanoz yaklaşık kaç bilye alır?~90~30~60|50 boncukluk örnek, tepsinin yaklaşık yarısını dolduruyor. Dolu tepsi yaklaşık kaç boncuk alır?~100~50~25
+3.1.9|Dörde bölünmüş bir pizzanın bir eş parçası hangi kesirdir?~1/4~1/2~4/1|Bir bütünün iki eş parçasından biri nasıl yazılır?~1/2~2/1~2/2
+3.1.10|1/6 birim kesrini modellemek için bir bütünde ne yapılır?~Altı eş parçadan biri boyanır~Üç parçadan biri boyanır~Altı eş parçanın tümü boyanır|Bir şerit beş eş parçaya ayrıldı. Bir parçanın kesri nedir?~1/5~5/1~2/5
+3.1.11|3/8 kesrinde payda nedir?~8~3~5|3/7 kesrinde pay neyi gösteriyor?~Seçilen 3 eş parçayı~Toplam 7 eş parçayı~Kalan 4 eş parçayı
+3.1.12|Akrep 4’ü, yelkovan 12’yi gösteriyor. Saat kaç?~04.00~04.12~12.04|Akrep 7 ile 8 arasında, yelkovan 6’da. Saat kaç?~07.30~08.30~07.06
+3.1.13|2 saat kaç dakikadır?~120~60~100|3 hafta kaç gündür?~21~14~30
+3.1.14|Diş fırçalamak yaklaşık ne kadar sürer?~2 dakika~2 saat~2 gün|Bir okul günü için en uygun süre tahmini hangisi?~6 saat~6 saniye~6 dakika
+3.1.15|2 m 30 cm kaç santimetredir?~230~32~203|3 kg kaç gramdır?~3000~300~30
+3.1.16|3 tane 10 TL, bir 20 TL ile karşılaştırılırsa hangisi daha değerlidir?~Üç 10 TL~Bir 20 TL~Eşitler|50 TL’ye eşit toplam hangisi?~20 + 20 + 10 TL~20 + 10 + 10 TL~50 + 10 TL
+3.2.1|398 + 203 için en yakın yüzlüklere göre tahmin hangisi?~600~500~700|691 − 298 için en yakın yüzlüklere göre tahmin hangisi?~400~300~500
+3.2.2|325 + 147 kaçtır?~472~462~572|610 − 245 kaçtır?~365~375~455
+3.2.3|Yaklaşık 19 sıranın her birine 4 kitap konuyor. En yakın onluğa yuvarlayarak kaç kitap tahmin edersin?~80~40~100|Yaklaşık 61 kart, 3 çocuğa eşit dağıtılıyor. Kişi başı yaklaşık kaç kart?~20~30~10
+3.2.4|24 × 3 işlemi hangi toplamla çözümlenir?~60 + 12~20 + 12~60 + 4|84 ÷ 4 için hangi işlem yararlıdır?~80 ÷ 4 + 4 ÷ 4~84 − 4~80 ÷ 4 + 8 ÷ 4
+3.2.5|Önce 5 ile çarp, sonra 2 ekle. Başlangıç sayısı 6 ise sonuç kaçtır?~32~40~17|Önce 24’ü 4’e böl, sonra 3 çıkar. Sonuç kaç?~3~5~9
+3.2.6|Üç pakette sekizer tohum var. 5 tohum ekildi. Kaç tohum kaldı?~19~24~29|45 çıkartmanın 9’u ayrıldı. Kalanlar 4 gruba eşit dağıtıldı. Her grup kaç aldı?~9~11~6
+3.2.7|24 ÷ 6 işlemi hangi duruma uyar?~24 kartı 6 kişiye eşit paylaştırma~24 karta 6 kart ekleme~24 kartın 6’sını ayırma|5 × 7 işlemiyle çözülebilen sorun hangisi?~Beş rafta yedişer kitap var, toplam kaç?~Beş raftan yedisi boş~Yedi kitap arasından beşi seçilir
+3.2.8|5 × 6 = 36 − □ eşitliğinde kutu kaçtır?~6~30~12|Hangi işlem 28 ÷ 4 ile aynı değeri verir?~10 − 3~14 − 6~3 + 3
+3.3.1|Küpün kaç yüzü var?~6~4~8|Hangi cismin iki dairesel düz yüzü var?~Silindir~Küre~Koni
+3.3.2|Beş kenarlı çokgenin adı nedir?~Beşgen~Altıgen~Dörtgen|Bir altıgen ile bir üçgenin toplam kaç kenarı var?~9~8~10
+3.3.3|Kâğıtta iki noktayı düz çizgiyle birleştirmek için hangi araç uygundur?~Cetvel~Terazi~Termometre|Kare çizerken kenarların eşit olduğunu nasıl denetlersin?~Cetvelle dört kenarı ölçerim~Kenarları renklerine göre ayırırım~Yalnızca bir köşeyi sayarım
+3.3.4|Bir karenin kenarı yaklaşık 3 ataş boyunda. Çevresi yaklaşık kaç ataş boyundadır?~12~3~6|Bir dikdörtgenin iki farklı kenarı 9 cm ve 6 cm’ye yakın. Çevresi yaklaşık kaç santimetredir?~30~15~54
+3.3.5|Bir şişe ile 1 litrelik sürahinin yaklaşık yarısı doluyor. Şişe yaklaşık kaç mililitredir?~500~1000~250|Bir kepçe yaklaşık 100 mL su alır. Dört dolu kepçedeki su miktarı yaklaşık kaç mililitredir?~400~100~1000
+3.3.6|Karede kaç simetri doğrusu vardır?~4~2~1|Kare olmayan bir dikdörtgende kaç simetri doğrusu vardır?~2~4~0
+3.3.7|Bir nokta ayna çizgisinin 2 kare solunda. Yansıması nerede?~2 kare sağında~1 kare sağında~2 kare solunda|Dikey çizgide yansıyan noktanın yüksekliği nasıl değişir?~Aynı kalır~Bir kare artar~Tersine döner
+3.3.8|Düşey ayna çizgisinin solunda desen bir kare sola ve sonra iki kare yukarı çizildi. Aynadaki desenin komutu hangisi?~Bir sağa, iki yukarı~Bir sola, iki yukarı~Bir sağa, iki aşağı|Yatay ayna çizgisinin üstündeki deseni çizmek için iki sağa ve bir yukarı gidiliyor. Yansımanın yönergesi ne olur?~İki sağa, bir aşağı~İki sola, bir aşağı~İki sağa, bir yukarı
+3.4.1|Dört gün okunan sayfa sayıları 7, 10, 4 ve 9. En büyük değer kaç?~10~9~4|Günlük okunan sayfa sayısı hangi veri türüne örnektir?~Sayma ile elde edilen nicel veri~Renk kategorisi~İsim kategorisi
+4.1.1|205 014 sayısı nasıl okunur?~İki yüz beş bin on dört~Yirmi beş bin on dört~İki yüz elli bin on dört|Yüz otuz bin sekiz sayısı rakamlarla nasıl yazılır?~130 008~103 008~130 080
+4.1.2|584 216 sayısında 8’in basamak değeri kaçtır?~80000~8000~800|306 042 sayısının çözümlemesi hangisi?~300 000 + 6 000 + 40 + 2~300 000 + 60 000 + 40 + 2~300 000 + 6 000 + 400 + 2
+4.1.3|99 990, 100 009 ve 100 090 sayılarından en küçük olan hangisi?~99 990~100 009~100 090|408 112, 480 112 ve 408 211 sayılarından en büyük olan hangisi?~480 112~408 112~408 211
+4.1.4|3 980’den başlayıp 10’ar ileri say: 3 980, 3 990, …~4000~3991~4100|12 000’den başlayıp 1 000’er geri say: 12 000, 11 000, …~10000~1100~10900
+4.1.5|6, 10, 14, 18… Sonraki sayı nedir?~22~20~24|Kuleler sırasıyla 3, 6, 9 küpten oluşuyor. Beşinci kule kaç küpten oluşur?~15~12~18
+4.1.6|7/4 nasıl bir kesirdir?~Bileşik kesir~Basit kesir~Birim kesir|1 bütün ve 2/3 nasıl gösterilir?~1 tam 2/3~2 tam 1/3~1 tam 3/2
+4.1.7|3/5 ile denk kesir hangisi?~6/10~3/10~5/6|8/12 ile denk kesir hangisi?~2/3~4/5~1/2
+4.1.8|1/3, 1/6 ve 1/9 arasından hangisi en büyük?~1/3~1/6~1/9|1/4, 1/5 ve 1/8 arasından hangisi en küçük?~1/8~1/5~1/4
+4.1.9|Paydası 9 olan 2/9, 7/9 ve 5/9 arasından hangisi en büyük?~7/9~5/9~2/9|3/11, 8/11 ve 4/11 arasından hangisi en küçük?~3/11~4/11~8/11
+4.1.10|24 bilyenin 3/8’i kaç bilyedir?~9~8~16|Bir grubun 2/5’i 12 çocuksa tamamı kaç çocuktur?~30~24~60
+4.1.11|2/9 + 4/9 kaçtır?~6/9~6/18~2/9|7/10 − 3/10 kaçtır?~4/10~4/20~10/10
+4.1.12|Ece kitabın sabah 2/8’ini, akşam 3/8’ini okudu. Toplam ne kadarını okudu?~5/8~5/16~1/8|Bir şeridin 7/9’u boyandı. Ardından bütün şeridin 2/9’u kadar boya silindi. Şeridin ne kadarı boyalı kaldı?~5/9~5/18~9/9
+4.1.13|2 km ve 350 m toplam kaç metredir?~2350~550~2035|4 kg 250 g kaç gramdır?~4250~450~4025
+4.2.1|498 + 25 işlemini 500’e tamamlayarak zihinden bul. Sonuç kaç?~523~525~473|602 − 98 kaçtır?~504~502~500
+4.2.2|2 846 + 1 377 kaçtır?~4223~4213~4123|5 012 − 2 786 kaçtır?~2226~2236~3326
+4.2.3|49 × 21 için çarpanları en yakın onluğa yuvarlarsan tahmin kaç olur?~1000~800~1200|603 ÷ 3 için 603 yerine 600 kullanırsan tahmin kaç olur?~200~20~300
+4.2.4|25 × 16 işlemini 16’yı 4 × 4 olarak düşünerek çöz. Sonuç kaç?~400~200~800|240 ÷ 5 işlemini önce 240’ı 2 ile çarpıp sonra 10’a bölerek çöz. Sonuç kaç?~48~24~96
+4.2.5|153 sayısının 8’e bölümünde kalan kaçtır?~1~2~7|34 × 12 için dağılımı gösteren işlem hangisi?~34 × 10 + 34 × 2~34 × 10 + 2~34 × 12 + 34 × 2
+4.2.6|Her kutuya 6 kalem koy, kutuları say, sonra artan 2 kalemi ekle. Sekiz kutuda ve dışarıda toplam kaç kalem var?~50~48~16|Bir girdi önce 4 ile çarpılıyor, ardından 6 ekleniyor. Sonuç 30 ise girdi nedir?~6~9~24
+4.2.7|Bir gösteride 18 sıranın her birinde 24 koltuk var. 67 koltuk boşsa kaç kişi oturuyor?~365~432~499|285 bilmece kartı 12 kişiye eşit dağıtılıyor. Kişi başı 23 kart verilirse kaç kart artar?~9~12~23
+4.2.8|120 − 36 ÷ 3 hangi yaşam durumuna uyar?~120 TL’den üç eş taksidin birini, yani 36 TL’nin üçte birini ödeme~120 TL’nin tamamını üçe bölme~120 TL’ye 36 TL ekleme|16 × 5 + 8 ifadesi hangi durumu anlatır?~Beş eş kutuda on altışar ve masada sekiz kalem~Beş kutuda sekizer ve masada on altı kalem~On altı kalemden sekizini ayırma
+4.2.9|48 ÷ 6 = □ − 7 kutusunda hangi sayı olmalı?~15~8~1|24 + 16 ile aynı değeri veren işlem hangisi?~5 × 8~8 × 4~50 − 5
+4.3.1|Bir küpün açınımı hangi düzlemsel şekillerden oluşur?~Altı kare~Altı üçgen~Dört çember|Bir dikdörtgenler prizmasının açınımında toplam kaç yüz bulunur?~6~4~8
+4.3.2|Bir beşgenin kaç köşesi vardır?~5~4~6|Dört köşesi olan çokgenlerin ortak adı hangisi?~Dörtgen~Beşgen~Üçgen
+4.3.3|Kenarları 7, 7 ve 9 cm olan üçgenin çevresi kaç santimetredir?~23~16~49|Bir şeklin çevresini iple ölçmek için ipi nereye yerleştirirsin?~Şeklin dış sınırı boyunca~Yalnız bir köşeye~Şeklin içini kaplayacak biçimde
+4.3.4|Bir şeklin yaklaşık yarısı 6 eş kare ile kaplanıyor. Alanı yaklaşık kaç kare birimdir?~12~6~24|İki şeklin alanını eş fasulyelerle karşılaştırırken hangi yol uygundur?~Aynı boy fasulyelerle benzer biçimde kaplamak~Birini fasulyeyle diğerini düğmeyle kaplamak~Yalnızca kenarları saymak
+4.3.5|Bir pusula oku kuzeyden doğuya döndü. Tam turun ne kadarını döndü?~Çeyrek tur~Yarım tur~Tam tur|Bir robot başladığı yöne bakacak biçimde bir kez bütünüyle döndü. Ne kadar döndü?~Tam tur~Yarım tur~Çeyrek tur
+4.3.6|Bir açıyı ölçerken açıölçerin merkez noktası nereye konur?~Açının köşesine~Açının bir kolunun ucuna~Köşeden uzağa|Bir açıölçerle iki kol arasındaki 60’ı okudun. Ölçü hangi birimle yazılır?~Derece~Santimetre~Gram
+4.3.7|110° ölçüsündeki açı hangi türdür?~Geniş açı~Dar açı~Dik açı|45° ölçüsündeki bir açı dik açıya göre nasıldır?~Daha küçük~Eşit~Daha büyük
+4.3.8|Bir kareyi ortasından yatay katlayınca iki yarı ne yapar?~Tam örtüşür~Yalnız köşeler örtüşür~Bir yarı diğerinden küçük kalır|Bir ayna doğrusunun üzerinden geçen nokta yansıyınca ne olur?~Yerinde kalır~Sağa kayar~Yukarı çıkar
+4.3.9|Bir nokta düşey simetri doğrusunun 4 kare sağında. Görüntüsü nerede?~4 kare solunda~4 kare sağında~2 kare solunda|Bir nokta yatay simetri doğrusunun 3 kare üstünde. Yansıması nerede?~3 kare altında~3 kare üstünde~6 kare altında
+4.3.10|Kareli kâğıtta bir dikdörtgen yapmak için dört adım sağa ve iki adım yukarı gittin. Başlangıca dönmeyi hangi adımlar tamamlar?~Dört sola, iki aşağı~İki sola, dört aşağı~Dört sağa, iki aşağı|Bir kaydırma deseninde her kopya 3 kare sağa öteleniyor. İkinci kopya başlangıçtan kaç kare ötede?~6~3~9
+4.4.1|Bir kutuda yalnız mavi toplar var. Gözün kapalı kırmızı top çekmek nasıl bir olay?~İmkânsız~Kesin~Mümkün ama kesin değil|Kutuda bir sarı ve iki beyaz top var. Beyaz top çekmek nasıl bir olay?~Mümkün ama kesin değil~Kesin~İmkânsız
+4.4.2|Deneyde fasulyelerin boyları 4, 6 ve 5 cm oldu. En uzun ile en kısa arasındaki fark kaç santimetre?~2~1~3|Sınıflarda seçilen sporları karşılaştırmak için hangi gösterim uygundur?~Sınıfları yan yana gösteren sütun grafiği~Yalnızca spor adları listesi~Eksenleri olmayan bir sayı listesi
+5.1.1|4 208 015 sayısı nasıl okunur?~Dört milyon iki yüz sekiz bin on beş~Dört milyon yirmi sekiz bin on beş~Dört yüz yirmi sekiz bin on beş|7 403 102 sayısının binler bölüğü hangisi?~403~7~102
+5.1.2|Bir okul 24 sınıfa 36 defter ve kütüphaneye 128 defter aldı. Toplam kaç defter aldı?~992~864~1024|3 780 kitap, her kolide 48 kitap olacak biçimde paketlenecek. Hepsi için en az kaç koli gerekir?~79~78~80
+5.1.3|Bir pizzanın dörtte üçü yüzde kaçtır?~%75~%25~%34|0,4 ile aynı değerdeki kesir hangisi?~4/10~4/100~1/4
+5.1.4|0,6; 3/4 ve %65 arasından hangisi en büyük?~3/4~%65~0,6|%40, 1/2 ve 0,35 arasından hangisi en küçük?~0,35~%40~1/2
+5.2.1|Bir eşitliğin her iki tarafına 8 eklenirse ne olur?~Eşitlik korunur~Yalnız sol taraf değişir~Eşitlik bozulur|37 × 8 + 63 × 8 işlemi hangi ifadeye eşittir?~(37 + 63) × 8~(37 + 63) + 8~37 × (63 + 8)
+5.2.2|Ece 100 TL ile tanesi 12 TL olan üç bilet aldı. Kaç TL kaldı? 100 − 3 × 12 ifadesini kullan.~64~1164~76|48 ÷ (2 + 4) × 3 ifadesinde önce hangi işlem yapılır?~2 + 4~48 ÷ 2~4 × 3
+5.2.3|9, 14, 19, 24… Dizinin sekizinci terimi kaç?~44~39~49|Bir örüntü 4 ile başlayıp her adımda 3 artıyor. n’inci terim için ifade hangisi?~3 × n + 1~4 × n + 3~3 × n + 4
+5.2.4|Bir sayı çiftse ikiye böl, tekse bir artır. Girdi 13 ise tek adımın çıktısı kaç?~14~6~26|Girdi 9. Önce 3 ekle, sonra 4’e böl. Çıktı kaç?~3~4~12
+5.3.1|A noktasından başlayıp B yönünde sonsuza uzayan çizim nedir?~AB ışını~AB doğru parçası~Bir nokta|Uzunluğu tam 6 cm olan bir doğru parçası çizmek için hangi araç uygun?~Cetvel~Pergel tek başına~Terazi
+5.3.2|İki farklı noktadan kaç farklı doğru geçer?~1~2~Sonsuz|Bir doğru parçası ile bir doğrunun temel farkı nedir?~Doğru parçasının iki uç noktası vardır~Doğrunun da iki uç noktası vardır~Doğru parçası iki yönde sonsuz uzar
+5.3.3|Açıölçerin sıfırı açının bir koluyla hizalı. Diğer kol 125°’yi gösteriyor. Açı kaç derece?~125~55~180|Dik açıdan 30° daha küçük bir açı kaç derecedir?~60~120~30
+5.3.4|Bir doğru, iki paralel doğruyu kesiyor. İlkini dik kesiyorsa ikincisiyle kaç derecelik açı yapar?~90~45~180|İki doğru kesiştiğinde bir açı 65° ise yanındaki bütünler açı kaç derecedir?~115~65~125
+5.3.5|Altı farklı doğru parçası uç uca bağlanıp kapalı bir çokgen oluşturuyor. Adı nedir?~Altıgen~Beşgen~Yedigen|Dört doğru parçası bir açık zincir olarak çizildi. Neden dörtgen değildir?~Kapalı bir şekil değildir~Her parça farklı uzunluktadır~Dört köşesi olabilir
+5.3.6|Bir üçgenin açıları 40°, 60° ve 80°. Açılarına göre türü nedir?~Dar açılı üçgen~Dik üçgen~Geniş açılı üçgen|Kenarları 5, 5 ve 8 cm olan üçgen kenarlarına göre nedir?~İkizkenar üçgen~Eşkenar üçgen~Çeşitkenar üçgen
+5.3.7|Merkez aralığı 6 cm olan ve yarıçapları 5’er cm olan iki çember iki noktada kesişiyor. Merkezleri bir kesişim noktasıyla birleştirince hangi üçgen oluşur?~İkizkenar üçgen~Eşkenar üçgen~Çeşitkenar üçgen|Yarıçapları 4 ve 5 cm, merkez aralığı 6 cm olan iki çemberin merkezlerini bir kesişim noktasıyla birleştir. Hangi üçgen oluşur?~Çeşitkenar üçgen~Eşkenar üçgen~İkizkenar üçgen
+5.4.1|Çevresi 28 cm olan dikdörtgenin bir kenarı 9 cm. Diğer kenar kaç santimetre?~5~10~19|Bir oyun alanı 14 m uzunluğunda ve 8 m genişliğinde. Çevresine kaç metre çit gerekir?~44~22~112
+5.4.2|Bir dikdörtgende 7 satırın her birinde 12 birim kare var. Alanı kaç birim kare?~84~38~19|9 cm ile 5 cm kenarlı dikdörtgenin alanı kaç santimetrekare?~45~28~14
+5.4.3|Alanı 36 birim kare olan dikdörtgenin bir kenarı 4 birim. Çevresi kaç birimdir?~26~18~36|Çevresi 20 birim olan 4 × 6 ve 3 × 7 dikdörtgenlerinden hangisinin alanı daha büyük?~4 × 6~3 × 7~Alanları eşit
+5.4.4|8 m × 5 m bir bahçede çimin tüm alanı kaplaması için kaç metrekare çim gerekir?~40~26~13|Çevresi 30 m olan dikdörtgenin uzun kenarı 9 m. Alanı kaç metrekare?~54~81~45
+5.5.1|Kütüphanede en çok istenen kitap türünü bulmak için hangi soru uygun?~Hangi tür kitabı okumayı tercih edersin?~Günde kaç sayfa okursun?~Kaç yaşındasın?|Bir sınıfın tercihleri 12 bilim, 7 macera, 9 mizah. İlk alınacak kitap türü hangisi?~Bilim~Macera~Mizah
+5.5.2|Bir anketin tüm yanıtları satranç kulübü öğrencilerinden alınmış. Sonuç doğrudan bütün okula genellenebilir mi?~Hayır, örneklem yalnız kulüp üyelerinden oluşuyor~Evet, herkes kulüpte~Evet, her anket genellenir|Grafikte bir simge 4 oyu temsil ediyor. Üç simge kaç oy?~12~7~3
+5.6.1|Bir kutudan çekilen kartın mavi olması kesin. Olasılık ölçeğinde bu olay nerededir?~1~0~0,5|Standart bir zarın 8 gelmesi olasılık ölçeğinde nerededir?~0~1~0,5
+5.6.2|Torbadaki 6 mavi ve 2 yeşil top eş biçimde karıştırıldı. Hangi renk daha olası?~Mavi~Yeşil~Eşit olasılıklı|Adil bir zar atılıyor. 1 gelmesi mi, 1 veya 2 gelmesi mi daha olası?~1 veya 2 gelmesi~Yalnız 1 gelmesi~Eşit olasılıklı

@@ -1,0 +1,17 @@
+Uygulama sorumlusu Fatih Bozkurt · 20 Kasım 2026
+
+Hangi veriler kullanılır?
+
+Kaşif profili için hazır bir takma ad ve sınıf düzeyi seçersin. Takma adın, sınıfın ve oyun ilerlemen cihazında saklanır. Profil oluşturmak için e-posta, parola, telefon, doğum tarihi veya sosyal medya hesabı gerekmez.
+
+Çevrim içi sınıf sıralaması
+
+Bu özellik sunulduğunda Kaşifim ekranından katılmayı seçebilirsin. Sıralama istekleri sınıf düzeyini, bölüm kimliğini ve puanı doğrulamak için ilgili cevapları kullanır. Sıralama profili rastgele bir uygulama kimliğiyle tutulur. Bu kimlik takma adınla bağlantılı olarak sunucuya gönderilmez. Hizmeti barındıran Firebase ve Google Cloud, bağlantının yürütülmesi için IP adresi gibi teknik istek bilgilerini işleyebilir.
+
+Sıralamada kendi puanın, sıran ve aynı sınıf düzeyindeki puanlı katılımcı sayısı görünür. Diğer öğrencilerin takma adları, profilleri ve cevapları paylaşılmaz. Uygulamada reklam, sohbet ve konum toplama özelliği yoktur.
+
+Saklama ve silme
+
+Sıralamadan ayrıldığında sunucudaki sıralama profilin silinir, cihazdaki öğrenme ilerlemen kalır. Kaşifim ekranındaki Profilimi sil seçeneği cihazdaki profili ve varsa sıralama kaydını siler. Çevrim içi kaydın silinmesi için internet bağlantısı gerekir.
+
+Verilerin hakkında soru veya silme talebi için admin@fatihbozkurt.com adresine ulaşabilirsin. Başka bir uygulamada kullandığın parolayı veya doğrulama kodunu paylaşma.

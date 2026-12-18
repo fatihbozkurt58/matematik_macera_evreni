@@ -1,0 +1,408 @@
+[
+  {
+    "id": "g1_numbers_l04",
+    "title": "Sayılar, sayma ve tahmin",
+    "theme": "Sayılar Ve Nicelikler (1)",
+    "source": "Sayılar Ve Nicelikler (1).PDF",
+    "outcomes": [
+      "MAT.1.1.1",
+      "MAT.1.1.2",
+      "MAT.1.1.3",
+      "MAT.1.1.4",
+      "MAT.1.1.5",
+      "MAT.1.1.6",
+      "MAT.1.1.7"
+    ]
+  },
+  {
+    "id": "g1_quantities_l04",
+    "title": "Ataşlarla ve küplerle ölçme",
+    "theme": "Sayılar Ve Nicelikler (2)",
+    "source": "Sayılar Ve Nicelikler (2).PDF",
+    "outcomes": [
+      "MAT.1.1.8"
+    ]
+  },
+  {
+    "id": "g1_quantities_l05",
+    "title": "Türk lirasını tanıma",
+    "theme": "Sayılar Ve Nicelikler (3)",
+    "source": "Sayılar Ve Nicelikler (3).PDF",
+    "outcomes": [
+      "MAT.1.1.9"
+    ]
+  },
+  {
+    "id": "g1_operations_l04",
+    "title": "İşlemler ve eşitlik",
+    "theme": "İşlemlerden Cebirsel Düşünmeye",
+    "source": "İşlemlerden Cebirsel Düşünmeye.PDF",
+    "outcomes": [
+      "MAT.1.2.1",
+      "MAT.1.2.2",
+      "MAT.1.2.3",
+      "MAT.1.2.4"
+    ]
+  },
+  {
+    "id": "g1_geometry_l04",
+    "title": "Yönler ve eş nesneler",
+    "theme": "Nesnelerin Geometrisi (1)",
+    "source": "Nesnelerin Geometrisi (1).PDF",
+    "outcomes": [
+      "MAT.1.3.1",
+      "MAT.1.3.2"
+    ]
+  },
+  {
+    "id": "g1_geometry_l05",
+    "title": "Çevremizdeki şekiller",
+    "theme": "Nesnelerin Geometrisi (2)",
+    "source": "Nesnelerin Geometrisi (2).PDF",
+    "outcomes": [
+      "MAT.1.3.3",
+      "MAT.1.3.4",
+      "MAT.1.3.5"
+    ]
+  },
+  {
+    "id": "g1_data_l04",
+    "title": "Say, kaydet ve karşılaştır",
+    "theme": "Veriye Dayalı Araştırma",
+    "source": "Veriye Dayalı Araştırma.PDF",
+    "outcomes": [
+      "MAT.1.4.1"
+    ]
+  },
+  {
+    "id": "g2_numbers_l04",
+    "title": "Sayı sırası, ritim ve tahmin",
+    "theme": "Sayılar Ve Nicelikler (1)",
+    "source": "Sayılar Ve Nicelikler (1).PDF",
+    "outcomes": [
+      "MAT.2.1.1",
+      "MAT.2.1.2",
+      "MAT.2.1.3",
+      "MAT.2.1.4",
+      "MAT.2.1.5",
+      "MAT.2.1.6"
+    ]
+  },
+  {
+    "id": "g2_quantities_l04",
+    "title": "Kesirler, para, zaman ve ölçme",
+    "theme": "Sayılar Ve Nicelikler (2)",
+    "source": "Sayılar Ve Nicelikler (2).PDF",
+    "outcomes": [
+      "MAT.2.1.7",
+      "MAT.2.1.8",
+      "MAT.2.1.9",
+      "MAT.2.1.10",
+      "MAT.2.1.11"
+    ]
+  },
+  {
+    "id": "g2_operations_l04",
+    "title": "Dört işlem ve işlem ilişkileri",
+    "theme": "İşlemlerden Cebirsel Düşünmeye",
+    "source": "İşlemlerden Cebirsel Düşünmeye.PDF",
+    "outcomes": [
+      "MAT.2.2.1",
+      "MAT.2.2.2",
+      "MAT.2.2.3",
+      "MAT.2.2.4",
+      "MAT.2.2.5",
+      "MAT.2.2.6"
+    ]
+  },
+  {
+    "id": "g2_geometry_l04",
+    "title": "Cisimler, modeller ve sıvılar",
+    "theme": "Nesnelerin Geometrisi (1)",
+    "source": "Nesnelerin Geometrisi (1).PDF",
+    "outcomes": [
+      "MAT.2.3.1",
+      "MAT.2.3.2",
+      "MAT.2.3.3",
+      "MAT.2.3.4",
+      "MAT.2.3.5"
+    ]
+  },
+  {
+    "id": "g2_geometry_l05",
+    "title": "Yön bulma ve simetri",
+    "theme": "Nesnelerin Geometrisi (2)",
+    "source": "Nesnelerin Geometrisi (2).PDF",
+    "outcomes": [
+      "MAT.2.3.6",
+      "MAT.2.3.7"
+    ]
+  },
+  {
+    "id": "g2_data_l04",
+    "title": "İki veri grubunu karşılaştırma",
+    "theme": "Veriye Dayalı Araştırma",
+    "source": "Veriye Dayalı Araştırma.PDF",
+    "outcomes": [
+      "MAT.2.4.1"
+    ]
+  },
+  {
+    "id": "g3_numbers_l04",
+    "title": "Sayılar, tek-çift ve tahmin",
+    "theme": "Sayılar Ve Nicelikler (1)",
+    "source": "Sayılar Ve Nicelikler (1).PDF",
+    "outcomes": [
+      "MAT.3.1.1",
+      "MAT.3.1.2",
+      "MAT.3.1.3",
+      "MAT.3.1.4",
+      "MAT.3.1.5",
+      "MAT.3.1.6",
+      "MAT.3.1.7",
+      "MAT.3.1.8"
+    ]
+  },
+  {
+    "id": "g3_quantities_l04",
+    "title": "Kesir, zaman, ölçme ve para",
+    "theme": "Sayılar Ve Nicelikler (2)",
+    "source": "Sayılar Ve Nicelikler (2).PDF",
+    "outcomes": [
+      "MAT.3.1.9",
+      "MAT.3.1.10",
+      "MAT.3.1.11",
+      "MAT.3.1.12",
+      "MAT.3.1.13",
+      "MAT.3.1.14",
+      "MAT.3.1.15",
+      "MAT.3.1.16"
+    ]
+  },
+  {
+    "id": "g3_operations_l04",
+    "title": "İşlem stratejileri ve problemler",
+    "theme": "İşlemlerden Cebirsel Düşünmeye",
+    "source": "İşlemlerden Cebirsel Düşünmeye.PDF",
+    "outcomes": [
+      "MAT.3.2.1",
+      "MAT.3.2.2",
+      "MAT.3.2.3",
+      "MAT.3.2.4",
+      "MAT.3.2.5",
+      "MAT.3.2.6",
+      "MAT.3.2.7",
+      "MAT.3.2.8"
+    ]
+  },
+  {
+    "id": "g3_geometry_l04",
+    "title": "Çizim, cisimler ve ölçme",
+    "theme": "Nesnelerin Geometrisi (1)",
+    "source": "Nesnelerin Geometrisi (1).PDF",
+    "outcomes": [
+      "MAT.3.3.1",
+      "MAT.3.3.2",
+      "MAT.3.3.3",
+      "MAT.3.3.4",
+      "MAT.3.3.5"
+    ]
+  },
+  {
+    "id": "g3_geometry_l05",
+    "title": "Simetri ve şekli tamamlama",
+    "theme": "Nesnelerin Geometrisi (2)",
+    "source": "Nesnelerin Geometrisi (2).PDF",
+    "outcomes": [
+      "MAT.3.3.6",
+      "MAT.3.3.7",
+      "MAT.3.3.8"
+    ]
+  },
+  {
+    "id": "g3_data_l04",
+    "title": "Veriyi toplama ve yorumlama",
+    "theme": "Veriye Dayalı Araştırma",
+    "source": "Veriye Dayalı Araştırma.PDF",
+    "outcomes": [
+      "MAT.3.4.1"
+    ]
+  },
+  {
+    "id": "g4_numbers_l04",
+    "title": "Altı basamaklı sayılar ve örüntüler",
+    "theme": "Sayılar Ve Nicelikler (1)",
+    "source": "Sayılar Ve Nicelikler (1).PDF",
+    "outcomes": [
+      "MAT.4.1.1",
+      "MAT.4.1.2",
+      "MAT.4.1.3",
+      "MAT.4.1.4",
+      "MAT.4.1.5"
+    ]
+  },
+  {
+    "id": "g4_fractions_l04",
+    "title": "Kesirler ve kesir problemleri",
+    "theme": "Sayılar Ve Nicelikler (2)",
+    "source": "Sayılar Ve Nicelikler (2).PDF",
+    "outcomes": [
+      "MAT.4.1.6",
+      "MAT.4.1.7",
+      "MAT.4.1.8",
+      "MAT.4.1.9",
+      "MAT.4.1.10",
+      "MAT.4.1.11",
+      "MAT.4.1.12"
+    ]
+  },
+  {
+    "id": "g4_measurement_l04",
+    "title": "Uzunluğu ve kütleyi dönüştürme",
+    "theme": "Sayılar Ve Nicelikler (2)",
+    "source": "Sayılar Ve Nicelikler (2).PDF",
+    "outcomes": [
+      "MAT.4.1.13"
+    ]
+  },
+  {
+    "id": "g4_operations_l04",
+    "title": "İşlem stratejileri ve eşitlik",
+    "theme": "İşlemlerden Cebirsel Düşünmeye",
+    "source": "İşlemlerden Cebirsel Düşünmeye.PDF",
+    "outcomes": [
+      "MAT.4.2.1",
+      "MAT.4.2.2",
+      "MAT.4.2.3",
+      "MAT.4.2.4",
+      "MAT.4.2.5",
+      "MAT.4.2.6",
+      "MAT.4.2.7",
+      "MAT.4.2.8",
+      "MAT.4.2.9"
+    ]
+  },
+  {
+    "id": "g4_measurement_l05",
+    "title": "Açınım, çevre ve alan",
+    "theme": "Nesnelerin Geometrisi (1)",
+    "source": "Nesnelerin Geometrisi (1).PDF",
+    "outcomes": [
+      "MAT.4.3.1",
+      "MAT.4.3.2",
+      "MAT.4.3.3",
+      "MAT.4.3.4"
+    ]
+  },
+  {
+    "id": "g4_geometry_data_l04",
+    "title": "Dönmeler ve açılar",
+    "theme": "Nesnelerin Geometrisi (2)",
+    "source": "Nesnelerin Geometrisi (2).PDF",
+    "outcomes": [
+      "MAT.4.3.5",
+      "MAT.4.3.6",
+      "MAT.4.3.7"
+    ]
+  },
+  {
+    "id": "g4_geometry_data_l05",
+    "title": "Simetri ve şekil tasarımı",
+    "theme": "Nesnelerin Geometrisi (3)",
+    "source": "Nesnelerin Geometrisi (3).PDF",
+    "outcomes": [
+      "MAT.4.3.8",
+      "MAT.4.3.9",
+      "MAT.4.3.10"
+    ]
+  },
+  {
+    "id": "g4_geometry_data_l06",
+    "title": "Olasılık ve veri araştırması",
+    "theme": "Olayların Olasılığı Ve Veriye Dayalı Araştırma",
+    "source": "Olayların Olasılığı Ve Veriye Dayalı Araştırma.PDF",
+    "outcomes": [
+      "MAT.4.4.1",
+      "MAT.4.4.2"
+    ]
+  },
+  {
+    "id": "g5_numbers_l04",
+    "title": "Çok basamaklı sayılar ve problemler",
+    "theme": "Sayılar Ve Nicelikler (1)",
+    "source": "Sayılar Ve Nicelikler (1).PDF",
+    "outcomes": [
+      "MAT.5.1.1",
+      "MAT.5.1.2"
+    ]
+  },
+  {
+    "id": "g5_numbers_l05",
+    "title": "Kesir, ondalık ve yüzde",
+    "theme": "Sayılar Ve Nicelikler (2)",
+    "source": "Sayılar Ve Nicelikler (2).PDF",
+    "outcomes": [
+      "MAT.5.1.3",
+      "MAT.5.1.4"
+    ]
+  },
+  {
+    "id": "g5_algebra_l04",
+    "title": "Eşitlik, ifadeler ve algoritmalar",
+    "theme": "İşlemlerle Cebirsel Düşünme",
+    "source": "İşlemlerle Cebirsel Düşünme.PDF",
+    "outcomes": [
+      "MAT.5.2.1",
+      "MAT.5.2.2",
+      "MAT.5.2.3",
+      "MAT.5.2.4"
+    ]
+  },
+  {
+    "id": "g5_geometry_l04",
+    "title": "Doğrular, açılar ve çokgenler",
+    "theme": "Geometrik Şekiller",
+    "source": "Geometrik Şekiller.PDF",
+    "outcomes": [
+      "MAT.5.3.1",
+      "MAT.5.3.2",
+      "MAT.5.3.3",
+      "MAT.5.3.4",
+      "MAT.5.3.5",
+      "MAT.5.3.6",
+      "MAT.5.3.7"
+    ]
+  },
+  {
+    "id": "g5_quantities_l04",
+    "title": "Dikdörtgenin çevresi ve alanı",
+    "theme": "Geometrik Nicelikler",
+    "source": "Geometrik Nicelikler.PDF",
+    "outcomes": [
+      "MAT.5.4.1",
+      "MAT.5.4.2",
+      "MAT.5.4.3",
+      "MAT.5.4.4"
+    ]
+  },
+  {
+    "id": "g5_data_probability_l04",
+    "title": "Anket ve istatistiksel yorum",
+    "theme": "İstatistiksel Araştırma Süreci",
+    "source": "İstatistiksel Araştırma Süreci.PDF",
+    "outcomes": [
+      "MAT.5.5.1",
+      "MAT.5.5.2"
+    ]
+  },
+  {
+    "id": "g5_data_probability_l05",
+    "title": "Olasılıkları karşılaştırma",
+    "theme": "Veriden Olasılığa",
+    "source": "Veriden Olasılığa.PDF",
+    "outcomes": [
+      "MAT.5.6.1",
+      "MAT.5.6.2"
+    ]
+  }
+]

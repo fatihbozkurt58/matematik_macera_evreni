@@ -24,7 +24,6 @@ class FakeStudentAuth implements StudentAuth {
   int signIns = 0;
   int registrations = 0;
   int googleSignIns = 0;
-  int appleSignIns = 0;
   int resetRequests = 0;
   int initializationFailures = 0;
   String? registeredNickname;
@@ -32,6 +31,7 @@ class FakeStudentAuth implements StudentAuth {
   Object? refreshFailure;
   Completer<StudentSession?>? delayedRefresh;
   Completer<StudentSession>? delayedSignIn;
+  Completer<StudentSession>? delayedGoogleSignIn;
   bool failPreference = false;
   Completer<StudentSession?>? delayedInitialization;
 
@@ -75,18 +75,9 @@ class FakeStudentAuth implements StudentAuth {
   @override
   Future<StudentSession> signInWithGoogle() async {
     googleSignIns++;
+    if (delayedGoogleSignIn != null) return delayedGoogleSignIn!.future;
     return current = const StudentSession(
       'google-uid',
-      'test@example.com',
-      true,
-    );
-  }
-
-  @override
-  Future<StudentSession> signInWithApple() async {
-    appleSignIns++;
-    return current = const StudentSession(
-      'apple-uid',
       'test@example.com',
       true,
     );
@@ -109,6 +100,13 @@ class FakeStudentAuth implements StudentAuth {
 }
 
 class FakeStudentProfiles implements StudentProfileRepository {
+  bool googleLinked = false;
+  bool passwordLinked = true;
+  @override
+  Set<ProfileReauthMethod> get reauthMethods => {
+    if (passwordLinked) ProfileReauthMethod.password,
+    if (googleLinked) ProfileReauthMethod.google,
+  };
   final changes = StreamController<StudentProfile?>.broadcast();
   @override
   Stream<StudentProfile?> watch(String uid) => changes.stream;
@@ -141,6 +139,91 @@ class FakeStudentProfiles implements StudentProfileRepository {
       consentComplianceState: 'unverified',
     );
   }
+
+  @override
+  Future<StudentProfile> updateNickname(
+    String uid,
+    String nickname,
+    int expectedProfileRevision,
+  ) async {
+    final previous = current;
+    if (previous == null ||
+        previous.uid != uid ||
+        previous.profileRevision != expectedProfileRevision) {
+      throw StateError('PROFILE_REVISION_CHANGED');
+    }
+    final updated = StudentProfile(
+      uid: uid,
+      nickname: nickname,
+      grade: previous.grade,
+      registrationStatus: previous.registrationStatus,
+      consentComplianceState: previous.consentComplianceState,
+      avatarId: previous.avatarId,
+      profileRevision: expectedProfileRevision + 1,
+    );
+    current = updated;
+    changes.add(updated);
+    return updated;
+  }
+
+  @override
+  Future<StudentProfile> changeGrade(
+    String uid,
+    int grade,
+    int expectedProfileRevision,
+    ProfileReauthMethod method, {
+    String? password,
+  }) async {
+    final previous = current;
+    if (previous == null ||
+        previous.uid != uid ||
+        previous.profileRevision != expectedProfileRevision ||
+        (method == ProfileReauthMethod.password && password != 'correct')) {
+      throw StateError('REAUTH_OR_REVISION_FAILED');
+    }
+    final updated = StudentProfile(
+      uid: uid,
+      nickname: previous.nickname,
+      grade: grade,
+      registrationStatus: previous.registrationStatus,
+      consentComplianceState: previous.consentComplianceState,
+      avatarId: previous.avatarId,
+      profileRevision: expectedProfileRevision + 1,
+    );
+    current = updated;
+    changes.add(updated);
+    return updated;
+  }
+
+  @override
+  Future<void> linkGoogle(String uid, String password) async {
+    if (current?.uid != uid || password != 'correct') {
+      throw StateError('REAUTH_FAILED');
+    }
+    googleLinked = true;
+  }
+
+  @override
+  Future<void> linkPassword(String uid, String newPassword) async {
+    if (current?.uid != uid || !googleLinked || newPassword.length < 8) {
+      throw StateError('REAUTH_FAILED');
+    }
+    passwordLinked = true;
+  }
+
+  @override
+  Future<void> deleteAccount(
+    String uid,
+    ProfileReauthMethod method, {
+    String? password,
+  }) async {
+    if (current?.uid != uid ||
+        (method == ProfileReauthMethod.password && password != 'correct')) {
+      throw StateError('REAUTH_FAILED');
+    }
+    current = null;
+    changes.add(null);
+  }
 }
 
 Future<void> openAccess(
@@ -162,14 +245,7 @@ Future<void> openAccess(
 }
 
 void main() {
-  test('Apple provider rejects Android', () async {
-    await expectLater(
-      FirebaseStudentAuth().signInWithApple(),
-      throwsUnsupportedError,
-    );
-  });
-
-  testWidgets('Android has no adult flow or Apple; registration stays closed', (
+  testWidgets('Registration stays closed when test accounts are disabled', (
     tester,
   ) async {
     final auth = FakeStudentAuth();
@@ -190,18 +266,18 @@ void main() {
     expect(google, findsOneWidget);
     expect(tester.widget<OutlinedButton>(google).onPressed, isNull);
     expect(auth.googleSignIns, 0);
-    expect(auth.appleSignIns, 0);
   });
 
-  testWidgets('iOS keeps Google and Apple visible pending approval', (
+  testWidgets('iOS and Android expose the same login providers', (
     tester,
   ) async {
-    final auth = FakeStudentAuth();
-    await openAccess(tester, auth);
-    for (final label in ['Google ile devam et', 'Apple ile devam et']) {
-      final button = find.widgetWithText(OutlinedButton, label);
-      expect(button, findsOneWidget);
-      expect(tester.widget<OutlinedButton>(button).onPressed, isNull);
+    for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
+      final auth = FakeStudentAuth();
+      await openAccess(tester, auth, platform: platform);
+      final google = find.widgetWithText(OutlinedButton, 'Google ile devam et');
+      expect(google, findsOneWidget);
+      expect(tester.widget<OutlinedButton>(google).onPressed, isNull);
+      expect(find.text('Apple ile devam et'), findsNothing);
     }
   });
 
@@ -219,8 +295,32 @@ void main() {
     await tester.tap(find.text('Google ile devam et'));
     await tester.pumpAndSettle();
     expect(auth.googleSignIns, 1);
-    expect(auth.appleSignIns, 0);
     expect(find.text('Apple ile devam et'), findsNothing);
+  });
+
+  testWidgets('Google account selection can take longer than server timeout', (
+    tester,
+  ) async {
+    final auth = FakeStudentAuth()
+      ..delayedGoogleSignIn = Completer<StudentSession>();
+    await openAccess(
+      tester,
+      auth,
+      platform: TargetPlatform.android,
+      allowDevTestAccounts: true,
+    );
+    await tester.ensureVisible(find.text('Google ile devam et'));
+    await tester.tap(find.text('Google ile devam et'));
+    await tester.pump(const Duration(seconds: 21));
+    expect(
+      find.text('İşlem zaman aşımına uğradı. Yeniden deneyin.'),
+      findsNothing,
+    );
+    auth.delayedGoogleSignIn!.complete(
+      const StudentSession('slow-google-uid', 'test@example.com', true),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Profilini tamamla'), findsOneWidget);
   });
 
   testWidgets('Dev test mode registers a new unverified UID', (tester) async {
@@ -314,8 +414,196 @@ void main() {
     expect(find.textContaining('saved-uid'), findsNothing);
   });
 
+  testWidgets('Account nickname edit updates the same UID and home greeting', (
+    tester,
+  ) async {
+    final auth = FakeStudentAuth()
+      ..current = const StudentSession('saved-uid', 'test@example.com', true);
+    final profiles = FakeStudentProfiles()
+      ..current = const StudentProfile(
+        uid: 'saved-uid',
+        nickname: 'KayitliOyuncu',
+        grade: 3,
+        registrationStatus: 'pendingCompliance',
+        consentComplianceState: 'unverified',
+      );
+    await openAccess(tester, auth, profiles: profiles);
+    await tester.tap(find.byTooltip('Kaşifim'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Takma adın'),
+      'YeniKaptan',
+    );
+    await tester.pump();
+    await tester.tap(find.text('Takma adı kaydet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Merhaba, YeniKaptan'), findsOneWidget);
+    expect(profiles.current?.uid, 'saved-uid');
+    expect(profiles.current?.profileRevision, 2);
+    expect(find.text('Takma adı kaydet'), findsNothing);
+    profiles.changes.add(
+      const StudentProfile(
+        uid: 'saved-uid',
+        nickname: 'KayitliOyuncu',
+        grade: 3,
+        registrationStatus: 'pendingCompliance',
+        consentComplianceState: 'unverified',
+        profileRevision: 1,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Merhaba, YeniKaptan'), findsOneWidget);
+    expect(find.text('Merhaba, KayitliOyuncu'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Grade change requires reauthentication and updates catalog', (
+    tester,
+  ) async {
+    final auth = FakeStudentAuth()
+      ..current = const StudentSession('saved-uid', 'test@example.com', true);
+    final profiles = FakeStudentProfiles()
+      ..current = const StudentProfile(
+        uid: 'saved-uid',
+        nickname: 'Kaptan',
+        grade: 3,
+        registrationStatus: 'pendingCompliance',
+        consentComplianceState: 'unverified',
+      );
+    await openAccess(tester, auth, profiles: profiles);
+    await tester.tap(find.byTooltip('Kaşifim'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sınıfı değiştir'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<int>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('5. sınıf').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Şifre'), 'wrong');
+    await tester.pump();
+    await tester.tap(find.text('Şifreyle doğrula ve kaydet'));
+    await tester.pumpAndSettle();
+    expect(profiles.current?.grade, 3);
+    expect(find.text('Sınıf kaydedilemedi. Yeniden deneyin.'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Şifre'), 'correct');
+    await tester.pump();
+    await tester.tap(find.text('Şifreyle doğrula ve kaydet'));
+    await tester.pumpAndSettle();
+    expect(profiles.current?.grade, 5);
+    expect(profiles.current?.uid, 'saved-uid');
+    expect(profiles.current?.profileRevision, 2);
+    expect(find.text('Merhaba, Kaptan'), findsOneWidget);
+    expect(find.text('Geometrik Şekiller Üssü'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Google provider links to existing UID after password check', (
+    tester,
+  ) async {
+    final auth = FakeStudentAuth()
+      ..current = const StudentSession('saved-uid', 'test@example.com', true);
+    final profiles = FakeStudentProfiles()
+      ..current = const StudentProfile(
+        uid: 'saved-uid',
+        nickname: 'Kaptan',
+        grade: 3,
+        registrationStatus: 'pendingCompliance',
+        consentComplianceState: 'unverified',
+      );
+    await openAccess(tester, auth, profiles: profiles);
+    await tester.tap(find.byTooltip('Kaşifim'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Google hesabı bağla'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Mevcut şifre'),
+      'wrong',
+    );
+    await tester.tap(find.text('Hesabı bağla'));
+    await tester.pumpAndSettle();
+    expect(profiles.googleLinked, isFalse);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Mevcut şifre'),
+      'correct',
+    );
+    await tester.tap(find.text('Hesabı bağla'));
+    await tester.pumpAndSettle();
+    expect(profiles.googleLinked, isTrue);
+    expect(profiles.current?.uid, 'saved-uid');
+    expect(find.text('Merhaba, Kaptan'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Deletion requires explicit text and reauthentication', (
+    tester,
+  ) async {
+    final auth = FakeStudentAuth()
+      ..current = const StudentSession('saved-uid', 'test@example.com', true);
+    final profiles = FakeStudentProfiles()
+      ..current = const StudentProfile(
+        uid: 'saved-uid',
+        nickname: 'Kaptan',
+        grade: 3,
+        registrationStatus: 'pendingCompliance',
+        consentComplianceState: 'unverified',
+      );
+    await openAccess(tester, auth, profiles: profiles);
+    await tester.tap(find.byTooltip('Kaşifim'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hesabımı sil'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Şifreyle doğrula ve sil'),
+          )
+          .onPressed,
+      isNull,
+    );
+    await tester.enterText(find.widgetWithText(TextField, 'SİL yazın'), 'SİL');
+    await tester.pump();
+    await tester.enterText(find.widgetWithText(TextField, 'Şifre'), 'wrong');
+    await tester.ensureVisible(find.text('Şifreyle doğrula ve sil'));
+    await tester.tap(find.text('Şifreyle doğrula ve sil'));
+    await tester.pumpAndSettle();
+    expect(profiles.current?.uid, 'saved-uid');
+    await tester.enterText(find.widgetWithText(TextField, 'Şifre'), 'correct');
+    await tester.ensureVisible(find.text('Şifreyle doğrula ve sil'));
+    await tester.tap(find.text('Şifreyle doğrula ve sil'));
+    await tester.pumpAndSettle();
+    expect(profiles.current, isNull);
+    expect(find.text('Giriş yap'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Existing profile never flashes completion form while loading', (
+    tester,
+  ) async {
+    final auth = FakeStudentAuth()
+      ..current = const StudentSession('saved-uid', 'test@example.com', true);
+    final pending = Completer<StudentProfile?>();
+    final profiles = FakeStudentProfiles()..pendingLoads.add(pending);
+    await tester.pumpWidget(MatematikEvreniApp(auth: auth, profiles: profiles));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Profilini tamamla'), findsNothing);
+    expect(find.text('Profili kaydet'), findsNothing);
+
+    pending.complete(
+      const StudentProfile(
+        uid: 'saved-uid',
+        nickname: 'KayitliOyuncu',
+        grade: 3,
+        registrationStatus: 'pendingCompliance',
+        consentComplianceState: 'unverified',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Haydi keşfe!'), findsOneWidget);
+  });
+
   testWidgets(
-    'Verified UID completes profile and opens catalog without granting game access',
+    'Verified UID completes profile and can play without separate approval',
     (tester) async {
       final auth = FakeStudentAuth()
         ..current = const StudentSession('saved-uid', 'test@example.com', true);
@@ -332,7 +620,7 @@ void main() {
       expect(profiles.completions, 1);
       expect(profiles.current?.uid, 'saved-uid');
       expect(find.text('Haydi keşfe!'), findsOneWidget);
-      expect(profiles.current?.canEnterGame, isFalse);
+      expect(profiles.current?.canEnterGame, isTrue);
     },
   );
 
@@ -452,7 +740,8 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await openAccess(tester, FakeStudentAuth());
-    await tester.ensureVisible(find.text('Apple ile devam et'));
+    await tester.ensureVisible(find.text('Google ile devam et'));
+    expect(find.text('Apple ile devam et'), findsNothing);
     expect(tester.takeException(), isNull);
   });
   testWidgets('Large text keeps compact registration and keyboard scrollable', (
@@ -516,8 +805,18 @@ void main() {
           );
         await loader.load();
       }
+      final nunito = FontLoader('Nunito')
+        ..addFont(rootBundle.load('assets/fonts/Nunito.ttf'));
+      await nunito.load();
     });
     await openAccess(tester, FakeStudentAuth(), allowDevTestAccounts: true);
+    await tester.runAsync(
+      () => precacheImage(
+        const AssetImage('assets/branding/splash-island.png'),
+        tester.element(find.byType(MaterialApp)),
+      ),
+    );
+    await tester.pump();
     await expectLater(
       find.byType(MaterialApp),
       matchesGoldenFile('goldens/welcome_phone.png'),

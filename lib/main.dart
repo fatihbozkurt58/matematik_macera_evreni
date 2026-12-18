@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show appFlavor;
 
+import 'app/adventure_theme.dart';
 import 'app/student_access.dart';
+import 'app/young_explorer.dart';
 import 'app/student_profile.dart';
 
 void main() {
@@ -27,47 +30,17 @@ class MatematikEvreniApp extends StatelessWidget {
     return MaterialApp(
       title: 'Matematik Macera Evreni',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        platform: platform,
-        useMaterial3: true,
-        fontFamily: 'Roboto',
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF246447),
-          secondary: const Color(0xFFD8803B),
-          surface: Colors.white,
-        ),
-        scaffoldBackgroundColor: const Color(0xFFEEF7F2),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 16,
-          ),
-        ),
-        filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(52),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
+      theme: adventureTheme(platform: platform ?? TargetPlatform.android),
+      home: auth == null && profiles == null
+          ? const YoungExplorer()
+          : StudentAccess(
+              auth: auth ?? FirebaseStudentAuth(),
+              profiles: profiles ?? FirebaseStudentProfileRepository(),
+              allowDevTestAccounts:
+                  allowDevTestAccounts ??
+                  (appFlavor == 'dev' && devTestAccountsEnabled),
+              allowProductionRegistration: productionRegistrationEnabled,
             ),
-          ),
-        ),
-        outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(52),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-          ),
-        ),
-      ),
-      home: StudentAccess(
-        auth: auth ?? FirebaseStudentAuth(),
-        profiles: profiles ?? FirebaseStudentProfileRepository(),
-        allowDevTestAccounts: allowDevTestAccounts ?? devTestAccountsEnabled,
-      ),
     );
   }
 }

@@ -1,7 +1,7 @@
 name: matematik
 description: Matematik Macera Evreni iOS ve Android uygulamasi.
 publish_to: none
-version: 0.1.0+1
+version: 1.0.3+49
 
 environment:
   sdk: '>=3.13.4 <4.0.0'
@@ -18,7 +18,11 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_secure_storage: ^11.2.0
-  google_sign_in: ^7.2.0
+  flutter_svg: 2.2.4
+  # v7 Credential Manager can leave its HiddenActivity pending on physical
+  # Android devices (Flutter #187229). Keep the stable native SDK flow until
+  # that upstream regression is resolved and accepted on both test devices.
+  google_sign_in: 6.3.0
 
 dev_dependencies:
   integration_test:
@@ -34,7 +38,10 @@ flutter:
     - assets/branding/splash-island.png
     - assets/home/adventure-archipelago.png
     - assets/home/adventure-archipelago-v2.png
+    - assets/questions/2026.10.2/
     - assets/fonts/Nunito-OFL.txt
+    - assets/legal/gizlilik.txt
+    - assets/learning/bank.json
   fonts:
     - family: Nunito
       fonts:

@@ -89,7 +89,7 @@ class AccountSecurity {
     final uid = await _reauthenticate(reauthentication);
     final result = await _command('requestDeletion', uid, {
       'confirmation': 'DELETE_MY_ACCOUNT',
-    });
+    }, allowSignedOutResponse: true);
     if (result['accepted'] != true) throw StateError('DELETION_NOT_ACCEPTED');
     if (auth.currentUser?.uid == uid) await auth.signOut();
   }
@@ -108,14 +108,17 @@ class AccountSecurity {
   Future<Map> _command(
     String name,
     String uid,
-    Map<String, Object> payload,
-  ) async {
+    Map<String, Object> payload, {
+    bool allowSignedOutResponse = false,
+  }) async {
     if (auth.currentUser?.uid != uid) throw StateError('AUTH_UID_CHANGED');
     final response = await functions
         .httpsCallable(name)
         .call(requestEnvelope(payload, expectedUid: uid));
     final result = response.data is Map ? response.data['result'] : null;
-    if (auth.currentUser?.uid != uid ||
+    final currentUid = auth.currentUser?.uid;
+    if ((currentUid != uid &&
+            !(allowSignedOutResponse && currentUid == null)) ||
         result is! Map ||
         result['uid'] != uid) {
       throw StateError('AUTH_UID_CHANGED');

@@ -70,3 +70,10 @@ key.properties
 # Local credentials
 service-account*.json
 firebase-adminsdk*.json
+
+# Environment-specific Firebase app configuration
+/android/app/src/prod/google-services.json
+/ios/Runner/Firebase/prod/GoogleService-Info.plist
+
+# Private local release credential record
+/store/yayin-parolalari.local.md

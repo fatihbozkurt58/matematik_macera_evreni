@@ -65,6 +65,27 @@ class FirebaseDevBootstrap {
     if (kIsWeb) {
       throw UnsupportedError('Web is not configured.');
     }
+    if (appFlavor == 'prod') {
+      if (useLocalEmulators) throw StateError('EMULATOR_DEBUG_ONLY');
+      const project = String.fromEnvironment('PROD_FIREBASE_PROJECT_ID');
+      if (project.isEmpty || project.startsWith('demo-')) {
+        throw StateError('PRODUCTION_FIREBASE_PROJECT_REQUIRED');
+      }
+      final app = await Firebase.initializeApp();
+      final platform = defaultTargetPlatform;
+      final options = app.options;
+      if (options.projectId != project ||
+          (platform == TargetPlatform.iOS &&
+              options.iosBundleId != 'com.fatihbozkurt.matematik') ||
+          ![TargetPlatform.android, TargetPlatform.iOS].contains(platform)) {
+        throw StateError('PRODUCTION_FIREBASE_IDENTITY_MISMATCH');
+      }
+      await FirebaseAppCheck.instanceFor(app: app).activate(
+        providerAndroid: androidProvider(debug: false),
+        providerApple: appleProvider(debug: false),
+      );
+      return _app = app;
+    }
     final options = optionsFor(
       flavor: appFlavor,
       platform: defaultTargetPlatform,

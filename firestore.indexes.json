@@ -1,5 +1,16 @@
 {
-  "indexes": [],
+  "indexes": [
+    {
+      "collectionGroup": "users",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "grade", "order": "ASCENDING" },
+        { "fieldPath": "registrationStatus", "order": "ASCENDING" },
+        { "fieldPath": "consentComplianceState", "order": "ASCENDING" },
+        { "fieldPath": "classRankingPoints", "order": "ASCENDING" }
+      ]
+    }
+  ],
   "fieldOverrides": [
     {
       "collectionGroup": "requestLedger",

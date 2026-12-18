@@ -1,6 +1,11 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    match /question-assets/{version}/{assetId} {
+      allow read: if request.auth != null && version in ['2026.10.2', '2026.11.1']
+        && assetId.matches('^asset_g[1-5]_[a-z0-9_]+_l0[1-3]_q[0-9]{3}\\.svg$');
+      allow write: if false;
+    }
     match /{object=**} {
       allow read, write: if false;
     }

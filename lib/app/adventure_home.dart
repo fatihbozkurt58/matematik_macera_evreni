@@ -1,9 +1,16 @@
 import 'dart:math' as math;
 
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'adventure_feedback.dart';
+import 'privacy_policy.dart';
 import 'student_profile.dart';
+import 'firebase_dev_bootstrap.dart';
+import '../features/learning/learning_page.dart';
+import '../features/learning/learning_repository.dart';
 
 /// Read-only curriculum catalog. Game access remains a server-side decision.
 class AdventureIsland {
@@ -156,12 +163,32 @@ class AdventureHome extends StatefulWidget {
   const AdventureHome({
     super.key,
     required this.profile,
+    required this.onUpdateNickname,
+    required this.onChangeGrade,
+    required this.onLinkGoogle,
+    required this.onLinkPassword,
+    required this.onDeleteAccount,
+    required this.reauthMethods,
     required this.onLogout,
+    this.loadOverview,
+    this.learningApi,
+    this.profileSheet,
+    this.allowGoogleLink = true,
     this.busy = false,
     this.error,
   });
   final StudentProfile profile;
+  final Future<void> Function(String) onUpdateNickname;
+  final Future<void> Function(int, ProfileReauthMethod, String?) onChangeGrade;
+  final Future<void> Function(String) onLinkGoogle;
+  final Future<void> Function(String) onLinkPassword;
+  final Future<void> Function(ProfileReauthMethod, String?) onDeleteAccount;
+  final Set<ProfileReauthMethod> reauthMethods;
   final Future<void> Function() onLogout;
+  final Future<LearningOverview> Function()? loadOverview;
+  final LearningApi? learningApi;
+  final WidgetBuilder? profileSheet;
+  final bool allowGoogleLink;
   final bool busy;
   final String? error;
 
@@ -174,8 +201,78 @@ class _AdventureHomeState extends State<AdventureHome> {
   static const forest = Color(0xFF17785E);
   int selected = 0;
   bool listMode = false;
+  LearningOverview? overview;
+  int overviewEpoch = 0;
   final mapController = ScrollController();
   List<AdventureIsland> get islands => islandsForGrade(widget.profile.grade);
+
+  @override
+  void initState() {
+    super.initState();
+    refreshOverview();
+  }
+
+  Future<void> refreshOverview() async {
+    final loader = widget.loadOverview;
+    final epoch = ++overviewEpoch;
+    if (!widget.profile.canEnterGame || loader == null) return;
+    try {
+      final value = await loader();
+      if (!mounted || epoch != overviewEpoch || !widget.profile.canEnterGame) {
+        return;
+      }
+      setState(() => overview = value);
+    } catch (_) {
+      if (mounted && epoch == overviewEpoch) setState(() => overview = null);
+    }
+  }
+
+  List<({String id, String title})> lessonsForIsland(AdventureIsland island) =>
+      [
+        for (var i = 0; i < island.lessons.length; i++)
+          (id: '${island.id}_l0${i + 1}', title: island.lessons[i]),
+        for (final lesson
+            in (overview?.levelTitles ?? const <String, String>{}).entries)
+          if (lesson.key.startsWith('${island.id}_l'))
+            (id: lesson.key, title: lesson.value),
+      ];
+
+  String islandProgress(AdventureIsland island) {
+    final lessons = lessonsForIsland(island);
+    final summary = '${lessons.length} bölüm';
+    final current = overview;
+    if (current == null) return summary;
+    final completed = lessons
+        .where((lesson) => (current.bestStars[lesson.id] ?? 0) >= 2)
+        .length;
+    return '$summary · $completed/${lessons.length} tamamlandı';
+  }
+
+  Future<void> openContinue() async {
+    final levelId = overview?.activeSessionLevelId ?? overview?.nextLevelId;
+    if (levelId == null || !widget.profile.canEnterGame) return;
+    for (final lesson in islands.expand(lessonsForIsland)) {
+      if (lesson.id == levelId) {
+        await openLesson(lesson);
+        return;
+      }
+    }
+  }
+
+  Future<void> openLesson(({String id, String title}) lesson) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => LearningPage(
+          levelId: lesson.id,
+          title: lesson.title,
+          repository:
+              widget.learningApi ??
+              LearningRepository(FirebaseDevBootstrap.app),
+        ),
+      ),
+    );
+    if (mounted) await refreshOverview();
+  }
 
   @override
   void dispose() {
@@ -284,6 +381,12 @@ class _AdventureHomeState extends State<AdventureHome> {
         oldWidget.profile.grade != widget.profile.grade) {
       selected = 0;
     }
+    if (oldWidget.profile.uid != widget.profile.uid ||
+        oldWidget.profile.grade != widget.profile.grade ||
+        oldWidget.profile.canEnterGame != widget.profile.canEnterGame) {
+      overview = null;
+      refreshOverview();
+    }
   }
 
   void openAccount() {
@@ -292,56 +395,28 @@ class _AdventureHomeState extends State<AdventureHome> {
       showDragHandle: true,
       isScrollControlled: true,
       backgroundColor: const Color(0xFFF7FAF5),
-      builder: (sheetContext) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 4, 24, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Kaşifim',
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: ink,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                widget.profile.nickname,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: ink,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                '${widget.profile.grade}. sınıf',
-                style: const TextStyle(fontSize: 16, color: Color(0xFF526E61)),
-              ),
-              const SizedBox(height: 28),
-              OutlinedButton.icon(
-                onPressed: widget.busy
-                    ? null
-                    : () {
-                        Navigator.pop(sheetContext);
-                        widget.onLogout();
-                      },
-                icon: const Icon(Icons.logout_rounded),
-                label: const Text('Çıkış yap'),
-              ),
-            ],
+      builder:
+          widget.profileSheet ??
+          (sheetContext) => _AccountSheet(
+            profile: widget.profile,
+            overview: overview,
+            onUpdateNickname: widget.onUpdateNickname,
+            onChangeGrade: widget.onChangeGrade,
+            onLinkGoogle: widget.onLinkGoogle,
+            allowGoogleLink: widget.allowGoogleLink,
+            onLinkPassword: widget.onLinkPassword,
+            onDeleteAccount: widget.onDeleteAccount,
+            reauthMethods: widget.reauthMethods,
+            onLogout: widget.onLogout,
+            busy: widget.busy,
           ),
-        ),
-      ),
     );
   }
 
   void openIsland(int index) {
     setState(() => selected = index);
     final island = islands[index];
+    final lessons = lessonsForIsland(island);
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -373,7 +448,7 @@ class _AdventureHomeState extends State<AdventureHome> {
                 ),
               ),
               const SizedBox(height: 24),
-              for (var i = 0; i < island.lessons.length; i++)
+              for (var i = 0; i < lessons.length; i++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
                   child: Row(
@@ -399,13 +474,62 @@ class _AdventureHomeState extends State<AdventureHome> {
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.only(top: 5),
-                          child: Text(
-                            island.lessons[i],
-                            style: const TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.w600,
-                              color: ink,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                lessons[i].title,
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w600,
+                                  color: ink,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              TextButton(
+                                onPressed:
+                                    widget.profile.canEnterGame &&
+                                        (overview?.availableLevelIds?.contains(
+                                              lessons[i].id,
+                                            ) ??
+                                            true)
+                                    ? () {
+                                        Navigator.pop(sheetContext);
+                                        openLesson(lessons[i]);
+                                      }
+                                    : null,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      overview?.availableLevelIds?.contains(
+                                                lessons[i].id,
+                                              ) ==
+                                              false
+                                          ? Icons.lock_outline_rounded
+                                          : Icons.play_arrow_rounded,
+                                      size: 20,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Flexible(
+                                      child: Text(
+                                        (overview?.bestStars[lessons[i].id] ??
+                                                    0) >=
+                                                2
+                                            ? 'Tekrar oyna'
+                                            : overview?.availableLevelIds
+                                                      ?.contains(
+                                                        lessons[i].id,
+                                                      ) ==
+                                                  false
+                                            ? 'Önceki bölümü tamamla'
+                                            : 'Bölüme gir',
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -496,9 +620,9 @@ class _AdventureHomeState extends State<AdventureHome> {
                                 ),
                               ),
                               const SizedBox(height: 3),
-                              const Text(
-                                '3 bölüm',
-                                style: TextStyle(
+                              Text(
+                                islandProgress(islands[selected]),
+                                style: const TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                   color: Color(0xFF658077),
@@ -508,6 +632,19 @@ class _AdventureHomeState extends State<AdventureHome> {
                           ),
                         ),
                       ),
+                      if (overview?.activeSessionLevelId != null ||
+                          overview?.nextLevelId != null)
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8),
+                          child: TextButton(
+                            onPressed: openContinue,
+                            child: Text(
+                              overview?.activeSessionLevelId == null
+                                  ? 'Başla'
+                                  : 'Devam et',
+                            ),
+                          ),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -712,23 +849,32 @@ class _AdventureHomeState extends State<AdventureHome> {
                         if (widget.error != null)
                           Padding(
                             padding: const EdgeInsets.only(top: 12),
-                            child: Text(
-                              widget.error!,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                color: Color(0xFFAE2626),
-                              ),
+                            child: AdventureNotice(
+                              message: widget.error!,
+                              kind: AdventureNoticeKind.error,
                             ),
                           ),
                       ],
                     ),
                   ),
                 ),
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
-                  sliver: SliverToBoxAdapter(
-                    child: listMode ? _islandList() : _mapCanvas(reduced),
-                  ),
+                SliverLayoutBuilder(
+                  builder: (context, sliverConstraints) {
+                    final mapHeight = math.max(
+                      180.0,
+                      sliverConstraints.viewportMainAxisExtent -
+                          sliverConstraints.precedingScrollExtent -
+                          30,
+                    );
+                    return SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(12, 14, 12, 16),
+                      sliver: SliverToBoxAdapter(
+                        child: listMode
+                            ? _islandList()
+                            : _mapCanvas(reduced, mapHeight),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
@@ -782,9 +928,9 @@ class _AdventureHomeState extends State<AdventureHome> {
                   color: ink,
                 ),
               ),
-              subtitle: const Text(
-                '3 bölüm',
-                style: TextStyle(fontSize: 12, color: Color(0xFF658077)),
+              subtitle: Text(
+                islandProgress(islands[i]),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF658077)),
               ),
               trailing: const Icon(Icons.chevron_right_rounded, color: forest),
               onTap: () => openIsland(i),
@@ -794,10 +940,10 @@ class _AdventureHomeState extends State<AdventureHome> {
     ],
   );
 
-  Widget _mapCanvas(bool reduced) => LayoutBuilder(
+  Widget _mapCanvas(bool reduced, double viewportHeight) => LayoutBuilder(
     key: const ValueKey('adventure-map-viewport'),
     builder: (context, constraints) {
-      final height = constraints.maxWidth * 1.5;
+      final height = math.max(constraints.maxWidth * 1.5, viewportHeight);
       const positions = [
         Offset(.32, .79),
         Offset(.74, .60),
@@ -819,7 +965,7 @@ class _AdventureHomeState extends State<AdventureHome> {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(30),
           child: SizedBox(
-            height: math.min(430.0, constraints.maxWidth * 1.08),
+            height: viewportHeight,
             child: Stack(
               children: [
                 Positioned.fill(
@@ -979,5 +1125,579 @@ class _AdventureHomeState extends State<AdventureHome> {
         ),
       );
     },
+  );
+}
+
+class _ClassScoreCard extends StatelessWidget {
+  const _ClassScoreCard({
+    required this.grade,
+    required this.overview,
+    this.showDetails = false,
+  });
+
+  final int grade;
+  final LearningOverview overview;
+  final bool showDetails;
+
+  @override
+  Widget build(BuildContext context) {
+    final position = overview.classRanking;
+    final rank = position?.rank;
+    const brown = Color(0xFF60401E);
+    const gold = Color(0xFFFFE4A5);
+    final theme = Theme.of(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF5DE),
+        border: Border.all(color: const Color(0xFFF2DEAE)),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const CircleAvatar(
+                radius: 19,
+                backgroundColor: gold,
+                foregroundColor: brown,
+                child: Icon(Icons.star_rounded, size: 25),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Yıldızların · $grade. sınıf',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: brown,
+                    fontFamily: 'Nunito',
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              _scoreBadge(context, '${overview.classPoints} puan', gold, brown),
+              if (rank != null)
+                _scoreBadge(
+                  context,
+                  '$rank. sıradasın',
+                  const Color(0xFFDDF0E2),
+                  const Color(0xFF235943),
+                ),
+            ],
+          ),
+          if (rank != null ||
+              position != null && overview.classPoints == 0 ||
+              showDetails) ...[
+            const SizedBox(height: 8),
+            if (rank != null)
+              Text(
+                '${position!.participants} kaşif arasında',
+                style: theme.textTheme.bodySmall?.copyWith(color: brown),
+              )
+            else if (position != null && overview.classPoints == 0)
+              Text(
+                'İlk yıldızını kazan, sıralamaya katıl!',
+                style: theme.textTheme.bodySmall?.copyWith(color: brown),
+              ),
+            if (showDetails) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Her bölümdeki en iyi yıldızların puanını oluşturur. Her yıldız 1 puan!',
+                style: theme.textTheme.bodySmall?.copyWith(color: brown),
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _scoreBadge(
+    BuildContext context,
+    String label,
+    Color fill,
+    Color ink,
+  ) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        child: Text(
+          label,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            color: ink,
+            fontFamily: 'Nunito',
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AccountSheet extends StatefulWidget {
+  const _AccountSheet({
+    required this.profile,
+    required this.overview,
+    required this.onUpdateNickname,
+    required this.onChangeGrade,
+    required this.onLinkGoogle,
+    required this.allowGoogleLink,
+    required this.onLinkPassword,
+    required this.onDeleteAccount,
+    required this.reauthMethods,
+    required this.onLogout,
+    required this.busy,
+  });
+
+  final StudentProfile profile;
+  final LearningOverview? overview;
+  final Future<void> Function(String) onUpdateNickname;
+  final Future<void> Function(int, ProfileReauthMethod, String?) onChangeGrade;
+  final Future<void> Function(String) onLinkGoogle;
+  final bool allowGoogleLink;
+  final Future<void> Function(String) onLinkPassword;
+  final Future<void> Function(ProfileReauthMethod, String?) onDeleteAccount;
+  final Set<ProfileReauthMethod> reauthMethods;
+  final Future<void> Function() onLogout;
+  final bool busy;
+
+  @override
+  State<_AccountSheet> createState() => _AccountSheetState();
+}
+
+class _AccountSheetState extends State<_AccountSheet> {
+  final formKey = GlobalKey<FormState>();
+  late final nickname = TextEditingController(text: widget.profile.nickname);
+  final password = TextEditingController();
+  final linkSecret = TextEditingController();
+  final linkConfirmation = TextEditingController();
+  final deleteConfirmation = TextEditingController();
+  final deletePassword = TextEditingController();
+  late int selectedGrade = widget.profile.grade;
+  bool editingGrade = false;
+  bool editingLink = false;
+  bool editingDeletion = false;
+  bool saving = false;
+  String? error;
+
+  @override
+  void dispose() {
+    nickname.dispose();
+    password.dispose();
+    linkSecret.dispose();
+    linkConfirmation.dispose();
+    deleteConfirmation.dispose();
+    deletePassword.dispose();
+    super.dispose();
+  }
+
+  Future<void> save() async {
+    if (!formKey.currentState!.validate()) return;
+    setState(() {
+      saving = true;
+      error = null;
+    });
+    try {
+      await widget.onUpdateNickname(nickname.text.trim());
+      if (mounted) Navigator.pop(context);
+    } catch (cause) {
+      if (!mounted) return;
+      setState(() {
+        error = cause is FirebaseFunctionsException && cause.code == 'aborted'
+            ? 'Profil başka bir cihazda değişti. Yeniden açıp deneyin.'
+            : 'Takma ad kaydedilemedi. Yeniden deneyin.';
+      });
+    } finally {
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  Future<void> saveGrade(ProfileReauthMethod method) async {
+    if (selectedGrade == widget.profile.grade || saving) return;
+    if (method == ProfileReauthMethod.password && password.text.isEmpty) {
+      setState(() => error = 'Şifre girin.');
+      return;
+    }
+    setState(() {
+      saving = true;
+      error = null;
+    });
+    try {
+      await widget.onChangeGrade(
+        selectedGrade,
+        method,
+        method == ProfileReauthMethod.password ? password.text : null,
+      );
+      if (mounted) Navigator.pop(context);
+    } catch (cause) {
+      if (!mounted) return;
+      if (cause is ProfileReauthenticationCancelled) return;
+      setState(() {
+        error = switch (cause) {
+          FirebaseFunctionsException(code: 'aborted') =>
+            'Profil başka bir cihazda değişti. Yeniden açıp deneyin.',
+          FirebaseFunctionsException(code: 'failed-precondition') =>
+            'Açık oyun oturumunu bitirip yeniden deneyin.',
+          FirebaseAuthException() => 'Kimlik doğrulanamadı. Yeniden deneyin.',
+          _ => 'Sınıf kaydedilemedi. Yeniden deneyin.',
+        };
+      });
+    } finally {
+      password.clear();
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  Future<void> saveLink() async {
+    if (saving) return;
+    final hasPassword = widget.reauthMethods.contains(
+      ProfileReauthMethod.password,
+    );
+    if (linkSecret.text.isEmpty) {
+      setState(() => error = 'Şifre girin.');
+      return;
+    }
+    if (!hasPassword &&
+        (linkSecret.text.length < 8 ||
+            linkSecret.text != linkConfirmation.text)) {
+      setState(() => error = 'Yeni şifreleri eşleştirin (en az 8 karakter).');
+      return;
+    }
+    setState(() {
+      saving = true;
+      error = null;
+    });
+    try {
+      if (hasPassword) {
+        await widget.onLinkGoogle(linkSecret.text);
+      } else {
+        await widget.onLinkPassword(linkSecret.text);
+      }
+      if (mounted) Navigator.pop(context);
+    } catch (cause) {
+      if (!mounted) return;
+      if (cause is ProfileReauthenticationCancelled) return;
+      setState(() {
+        error = cause is FirebaseAuthException
+            ? 'Hesap doğrulanamadı veya sağlayıcı başka bir hesaba bağlı.'
+            : 'Hesap bağlanamadı. Yeniden deneyin.';
+      });
+    } finally {
+      linkSecret.clear();
+      linkConfirmation.clear();
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  Future<void> deleteAccount(ProfileReauthMethod method) async {
+    if (saving || deleteConfirmation.text.trim() != 'SİL') return;
+    if (method == ProfileReauthMethod.password && deletePassword.text.isEmpty) {
+      setState(() => error = 'Şifre girin.');
+      return;
+    }
+    setState(() {
+      saving = true;
+      error = null;
+    });
+    try {
+      await widget.onDeleteAccount(
+        method,
+        method == ProfileReauthMethod.password ? deletePassword.text : null,
+      );
+      if (mounted) Navigator.pop(context);
+    } catch (cause) {
+      if (!mounted) return;
+      if (cause is ProfileReauthenticationCancelled) return;
+      setState(() {
+        error = cause is FirebaseAuthException
+            ? 'Kimlik doğrulanamadı. Yeniden deneyin.'
+            : 'Hesap silinemedi. Yeniden deneyin.';
+      });
+    } finally {
+      deletePassword.clear();
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+    child: Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 4, 24, 28),
+        child: Form(
+          key: formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Kaşifim',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF203E4A),
+                ),
+              ),
+              if (widget.overview?.classPoints != null) ...[
+                const SizedBox(height: 14),
+                _ClassScoreCard(
+                  grade: widget.profile.grade,
+                  overview: widget.overview!,
+                  showDetails: true,
+                ),
+              ],
+              const SizedBox(height: 20),
+              TextFormField(
+                controller: nickname,
+                textInputAction: TextInputAction.done,
+                inputFormatters: [LengthLimitingTextInputFormatter(20)],
+                decoration: const InputDecoration(labelText: 'Takma adın'),
+                onChanged: (_) => setState(() => error = null),
+                onFieldSubmitted: (_) {
+                  if (!saving &&
+                      nickname.text.trim() != widget.profile.nickname) {
+                    save();
+                  }
+                },
+                validator: (value) =>
+                    RegExp(
+                      r'^[a-zA-ZÇĞİÖŞÜçğıöşü][a-zA-ZÇĞİÖŞÜçğıöşü0-9_]{2,19}$',
+                    ).hasMatch(value?.trim() ?? '')
+                    ? null
+                    : 'Geçerli bir takma ad girin.',
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${widget.profile.grade}. sınıf',
+                style: const TextStyle(fontSize: 15, color: Color(0xFF526E61)),
+              ),
+              if (widget.reauthMethods.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: saving || widget.busy
+                      ? null
+                      : () => setState(() {
+                          editingGrade = !editingGrade;
+                          error = null;
+                        }),
+                  child: const Text('Sınıfı değiştir'),
+                ),
+              ],
+              if (editingGrade) ...[
+                DropdownButtonFormField<int>(
+                  initialValue: selectedGrade,
+                  decoration: const InputDecoration(labelText: 'Sınıf'),
+                  items: [
+                    for (var grade = 1; grade <= 5; grade++)
+                      DropdownMenuItem(
+                        value: grade,
+                        child: Text('$grade. sınıf'),
+                      ),
+                  ],
+                  onChanged: saving
+                      ? null
+                      : (value) => setState(() => selectedGrade = value!),
+                ),
+                if (widget.reauthMethods.contains(
+                  ProfileReauthMethod.password,
+                )) ...[
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: password,
+                    obscureText: true,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    decoration: const InputDecoration(labelText: 'Şifre'),
+                    onChanged: (_) => setState(() => error = null),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed:
+                        saving ||
+                            widget.busy ||
+                            selectedGrade == widget.profile.grade
+                        ? null
+                        : () => saveGrade(ProfileReauthMethod.password),
+                    child: const Text('Şifreyle doğrula ve kaydet'),
+                  ),
+                ],
+                if (widget.reauthMethods.contains(
+                  ProfileReauthMethod.google,
+                )) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    onPressed:
+                        saving ||
+                            widget.busy ||
+                            selectedGrade == widget.profile.grade
+                        ? null
+                        : () => saveGrade(ProfileReauthMethod.google),
+                    child: const Text('Google ile doğrula ve kaydet'),
+                  ),
+                ],
+              ],
+              if (widget.reauthMethods.length == 1 &&
+                  (widget.allowGoogleLink ||
+                      !widget.reauthMethods.contains(
+                        ProfileReauthMethod.password,
+                      ))) ...[
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: saving || widget.busy
+                      ? null
+                      : () => setState(() {
+                          editingLink = !editingLink;
+                          editingGrade = false;
+                          error = null;
+                        }),
+                  child: Text(
+                    widget.reauthMethods.contains(ProfileReauthMethod.password)
+                        ? 'Google hesabı bağla'
+                        : 'Şifre ekle',
+                  ),
+                ),
+              ],
+              if (editingLink) ...[
+                TextField(
+                  controller: linkSecret,
+                  obscureText: true,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  decoration: InputDecoration(
+                    labelText:
+                        widget.reauthMethods.contains(
+                          ProfileReauthMethod.password,
+                        )
+                        ? 'Mevcut şifre'
+                        : 'Yeni şifre',
+                  ),
+                  onChanged: (_) => setState(() => error = null),
+                ),
+                if (!widget.reauthMethods.contains(
+                  ProfileReauthMethod.password,
+                )) ...[
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: linkConfirmation,
+                    obscureText: true,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    decoration: const InputDecoration(
+                      labelText: 'Yeni şifre tekrar',
+                    ),
+                    onChanged: (_) => setState(() => error = null),
+                  ),
+                ],
+                const SizedBox(height: 12),
+                FilledButton(
+                  onPressed: saving || widget.busy ? null : saveLink,
+                  child: const Text('Hesabı bağla'),
+                ),
+              ],
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: saving || widget.busy
+                    ? null
+                    : () => setState(() {
+                        editingDeletion = !editingDeletion;
+                        editingGrade = false;
+                        editingLink = false;
+                        error = null;
+                      }),
+                child: const Text('Hesabımı sil'),
+              ),
+              const SizedBox(height: 8),
+              const PrivacyPolicyButton(),
+              if (editingDeletion) ...[
+                const Text('Hesap ve kayıtlar kalıcı olarak silinir.'),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: deleteConfirmation,
+                  decoration: const InputDecoration(labelText: 'SİL yazın'),
+                  onChanged: (_) => setState(() => error = null),
+                ),
+                if (widget.reauthMethods.contains(
+                  ProfileReauthMethod.password,
+                )) ...[
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: deletePassword,
+                    obscureText: true,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    decoration: const InputDecoration(labelText: 'Şifre'),
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton(
+                    onPressed:
+                        saving ||
+                            widget.busy ||
+                            deleteConfirmation.text.trim() != 'SİL'
+                        ? null
+                        : () => deleteAccount(ProfileReauthMethod.password),
+                    child: const Text('Şifreyle doğrula ve sil'),
+                  ),
+                ],
+                if (widget.reauthMethods.contains(
+                  ProfileReauthMethod.google,
+                )) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton(
+                    onPressed:
+                        saving ||
+                            widget.busy ||
+                            deleteConfirmation.text.trim() != 'SİL'
+                        ? null
+                        : () => deleteAccount(ProfileReauthMethod.google),
+                    child: const Text('Google ile doğrula ve sil'),
+                  ),
+                ],
+              ],
+              if (error != null) ...[
+                const SizedBox(height: 12),
+                AdventureNotice(
+                  message: error!,
+                  kind: AdventureNoticeKind.error,
+                ),
+              ],
+              const SizedBox(height: 20),
+              FilledButton(
+                onPressed:
+                    saving ||
+                        widget.busy ||
+                        nickname.text.trim() == widget.profile.nickname
+                    ? null
+                    : save,
+                child: const Text('Takma adı kaydet'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: saving || widget.busy
+                    ? null
+                    : () {
+                        Navigator.pop(context);
+                        widget.onLogout();
+                      },
+                icon: const Icon(Icons.logout_rounded),
+                label: const Text('Çıkış yap'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
   );
 }

@@ -1,9 +1,19 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("com.google.gms.google-services")
     // The Flutter Gradle Plugin must be applied after the Android Gradle Plugin.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+val uploadKeyProperties = rootProject.file("key.properties")
+val uploadKey = Properties().apply {
+    if (uploadKeyProperties.isFile) uploadKeyProperties.inputStream().use(::load)
+}
+val uploadKeyFile = uploadKey.getProperty("storeFile")?.let { rootProject.file(it) }
+val hasUploadKey = uploadKeyFile?.isFile == true &&
+    listOf("storePassword", "keyAlias", "keyPassword").all { !uploadKey.getProperty(it).isNullOrBlank() }
 
 android {
     namespace = "com.fatihbozkurt.matematik"
@@ -27,6 +37,17 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasUploadKey) {
+            create("playUpload") {
+                storeFile = uploadKeyFile
+                storePassword = uploadKey.getProperty("storePassword")
+                keyAlias = uploadKey.getProperty("keyAlias")
+                keyPassword = uploadKey.getProperty("keyPassword")
+            }
+        }
+    }
+
     flavorDimensions += "environment"
     productFlavors {
         create("dev") {
@@ -41,13 +62,17 @@ android {
         }
         create("prod") {
             dimension = "environment"
+            if (hasUploadKey) signingConfig = signingConfigs.getByName("playUpload")
             resValue("string", "app_name", "Matematik Macera Evreni")
         }
     }
 
-    buildTypes {
-        release {
-            // Release signing is configured only with Fatih Bozkurt's credentials.
+}
+
+tasks.configureEach {
+    if (name in setOf("packageProdRelease", "signProdReleaseBundle", "bundleProdRelease")) {
+        doFirst {
+            check(hasUploadKey) { "Production signing requires android/key.properties and the Play upload keystore." }
         }
     }
 }
